@@ -1,0 +1,216 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1.1 Splash — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes splashRise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ringDraw {
+      from { stroke-dashoffset: 118; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes wordmarkFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .anim-artwork { animation: splashRise 500ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .anim-ring { stroke-dasharray: 118; animation: ringDraw 700ms cubic-bezier(0.2, 0, 0, 1) 150ms both; }
+    .anim-wordmark { animation: wordmarkFade 320ms cubic-bezier(0.2, 0, 0, 1) 420ms both; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <!-- MOTION: Artwork fades in and rises 12 px over 500 ms; the ring draws itself clockwise over 700 ms; the wordmark fades in; hold 800 ms, then a shared-element move into screen 1.2. -->
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-surface flex flex-col justify-between relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android transparent status bar (dark icons) -->
+    <header class="w-full px-margin pt-4 pb-2 flex items-center justify-between text-on-surface" aria-hidden="true">
+      <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">9:30</span>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-rounded text-[16px]">signal_cellular_alt</span>
+        <span class="material-symbols-rounded text-[16px]">wifi</span>
+        <span class="material-symbols-rounded text-[18px]">battery_full</span>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center justify-start pt-[112px] px-margin">
+      <!-- Supplied splash artwork: untouched, no recoloring, cropping, effects, shadows, or overlays -->
+      <div class="anim-artwork flex justify-center w-full">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBk73reP3HE3Xc1Cbaeo6UaBxzahHlx7CBL_dK2OfVsc7QsPyV8W1Wlw_43YJWkPW7L3sWvOb5KBiHPlp_Mjt8qpJb8qE-6uKrym0EDa_Ty0hlYl-BPxBzYPeo3bbBvB8uBLYmPlp3VAKKK-o28gjq-4tG_qg_YSeGOUuTVNnBZtAu2hFraMd9hfmCQ2TB6_UAdD_cB90NIiptZ4rMhDNfoyOCv0cYF3MAizVNA3StG8Un2ezoSSwUVwiA" alt="Illustration of a person with headphones working at a laptop" class="w-[300px] h-auto block select-none pointer-events-none">
+      </div>
+
+      <!-- Deep Work logomark (48 px Focus Ring in aurora gradient + Midnight center dot) and wordmark -->
+      <div class="mt-10 flex flex-col items-center gap-gutter">
+        <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="auroraLogo" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3B2FD0"></stop>
+              <stop offset="35%" stop-color="#8A5CF6"></stop>
+              <stop offset="70%" stop-color="#FF6FAE"></stop>
+              <stop offset="100%" stop-color="#FF9A5C"></stop>
+            </linearGradient>
+          </defs>
+          <path class="anim-ring" d="M 28.5 6.6 A 18 18 0 1 1 19.5 6.6" stroke="url(#auroraLogo)" stroke-width="6.5" stroke-linecap="round"></path>
+          <circle cx="24" cy="24" r="3.5" fill="#1B1838"></circle>
+        </svg>
+
+        <h1 class="anim-wordmark font-headline text-headline-lg font-extrabold text-on-surface text-center" data-design-text-token="headline-lg">Deep Work</h1>
+      </div>
+    </main>
+
+    <!-- Android gesture bar -->
+    <footer class="w-full pb-3 pt-4 flex justify-center" aria-hidden="true">
+      <span class="w-[108px] h-1 rounded-full bg-on-surface/20"></span>
+    </footer>
+  </div>
+
+
+</body></html>

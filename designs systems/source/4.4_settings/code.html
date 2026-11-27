@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4.4 Settings — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <!-- MOTION: Switching AI mode slides the segment pill over 180 ms and updates the status row. -->
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-neutral flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android transparent status bar (dark icons) -->
+    <div class="w-full px-margin pt-4 pb-2 flex items-center justify-between text-on-surface" aria-hidden="true">
+      <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">9:42</span>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-rounded text-[16px]">signal_cellular_alt</span>
+        <span class="material-symbols-rounded text-[16px]">wifi</span>
+        <span class="material-symbols-rounded text-[18px]">battery_full</span>
+      </div>
+    </div>
+
+    <main class="flex-1 px-margin flex flex-col gap-section-gap pb-md">
+      <!-- Top bar -->
+      <header class="flex items-center gap-gutter pt-1">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" class="w-touch-target h-touch-target rounded-full bg-surface text-on-surface hover:bg-surface-muted active:scale-[0.97] inline-flex items-center justify-center shrink-0 transition-transform duration-press">
+          <span class="material-symbols-rounded text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Settings</h1>
+      </header>
+
+      <!-- Account card -->
+      <article class="rounded-lg bg-surface p-md flex items-center justify-between gap-gutter">
+        <div class="flex items-center gap-gutter min-w-0">
+          <div class="w-14 h-14 rounded-full bg-tertiary-tint text-on-tertiary font-headline text-headline-md flex items-center justify-center shrink-0" data-design-text-token="headline-md">T</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Tola</span>
+            <span class="font-body text-body-md text-on-surface-muted truncate" data-design-text-token="body-md">tola.dev@gmail.com</span>
+          </div>
+        </div>
+        <button type="button" class="h-touch-target px-4 rounded-full bg-surface-muted hover:bg-hairline active:scale-[0.97] text-on-surface shrink-0 inline-flex items-center justify-center transition-transform duration-press">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Sign out</span>
+        </button>
+      </article>
+
+      <!-- Section: AI -->
+      <section class="flex flex-col gap-gutter" aria-labelledby="ai-settings-heading">
+        <h2 id="ai-settings-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">AI</h2>
+
+        <!-- AI mode card -->
+        <div class="rounded-lg bg-surface p-md flex flex-col gap-gutter">
+          <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">AI mode</span>
+          <div class="h-12 p-1 rounded-full bg-surface-muted grid grid-cols-2 gap-1" role="tablist" aria-label="AI privacy mode">
+            <button type="button" role="tab" aria-selected="true" data-mode="Hybrid" class="ai-mode-btn rounded-full bg-primary text-on-primary font-label text-label-md inline-flex items-center justify-center transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Hybrid</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-mode="Device only" class="ai-mode-btn rounded-full text-on-surface-muted font-label text-label-md inline-flex items-center justify-center transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Device only</span>
+            </button>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">
+            Hybrid runs on your phone first and uses the cloud only when it has to.
+          </p>
+        </div>
+
+        <!-- AI status card -->
+        <div class="rounded-lg bg-surface divide-y divide-hairline overflow-hidden">
+          <div class="px-md py-3">
+            <h3 class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">AI status</h3>
+          </div>
+          <div class="px-md py-4 flex items-center justify-between gap-gutter">
+            <div class="flex items-center gap-gutter">
+              <span class="material-symbols-rounded text-[20px] text-on-surface-muted" aria-hidden="true">memory</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Model</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Gemini Nano</span>
+              <span class="h-chip-height px-3 rounded-full bg-success-tint text-success-deep inline-flex items-center">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Ready</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="px-md py-4 flex items-center justify-between gap-gutter">
+            <div class="flex items-center gap-gutter">
+              <span class="material-symbols-rounded text-[20px] text-on-surface-muted" aria-hidden="true">wifi</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Connection</span>
+            </div>
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Online</span>
+          </div>
+
+          <div class="px-md py-4 flex items-center justify-between gap-gutter">
+            <div class="flex items-center gap-gutter">
+              <span class="material-symbols-rounded text-[20px] text-on-surface-muted" aria-hidden="true">shield</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Privacy mode</span>
+            </div>
+            <span id="privacy-mode-status" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Hybrid</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Sync and calendar -->
+      <section class="flex flex-col gap-gutter" aria-labelledby="sync-cal-heading">
+        <h2 id="sync-cal-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Sync and calendar</h2>
+        <div class="rounded-lg bg-surface divide-y divide-hairline overflow-hidden">
+          <div class="p-md flex items-center justify-between gap-gutter">
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Sync across devices</span>
+              <span class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Optional. Sends goals, tasks and habits, never raw notes.</span>
+            </div>
+            <button id="sync-toggle" type="button" role="switch" aria-checked="false" aria-label="Sync across devices" class="w-[52px] h-8 rounded-full bg-outline p-1 flex items-center justify-start transition-colors duration-state-change shrink-0">
+              <span class="w-6 h-6 rounded-full bg-surface block"></span>
+            </button>
+          </div>
+
+          <button type="button" class="w-full p-md flex items-center justify-between gap-gutter text-left hover:bg-neutral/40">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Google Calendar</span>
+            <div class="flex items-center gap-2">
+              <span class="h-chip-height px-3 rounded-full bg-success-tint text-success-deep inline-flex items-center">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Connected</span>
+              </span>
+              <span class="material-symbols-rounded text-[20px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section: Your data -->
+      <section class="flex flex-col gap-gutter" aria-labelledby="your-data-heading">
+        <h2 id="your-data-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Your data</h2>
+        <div class="rounded-lg bg-surface divide-y divide-hairline overflow-hidden">
+          <button type="button" class="w-full p-md flex items-center justify-between gap-gutter text-left hover:bg-neutral/40">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Export my data</span>
+            <span class="material-symbols-rounded text-[20px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button type="button" class="w-full p-md flex items-center justify-between gap-gutter text-left hover:bg-error-tint/30">
+            <span class="font-label text-label-lg text-error-deep" data-design-text-token="label-lg">Delete my data</span>
+            <span class="material-symbols-rounded text-[20px] text-error-deep" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <p class="text-center font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Deep Work 1.0</p>
+    </main>
+
+    <!-- Android gesture bar -->
+    <footer class="w-full pb-3 pt-2 flex justify-center" aria-hidden="true">
+      <span class="w-[108px] h-1 rounded-full bg-on-surface/20"></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const modeBtns = document.querySelectorAll('.ai-mode-btn');
+      const statusLabel = document.getElementById('privacy-mode-status');
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modeBtns.forEach((b) => {
+            b.setAttribute('aria-selected', 'false');
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('text-on-surface-muted');
+          });
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('text-on-surface-muted');
+          statusLabel.textContent = btn.dataset.mode;
+        });
+      });
+
+      const syncToggle = document.getElementById('sync-toggle');
+      syncToggle.addEventListener('click', () => {
+        const isOn = syncToggle.getAttribute('aria-checked') === 'true';
+        syncToggle.setAttribute('aria-checked', String(!isOn));
+        if (!isOn) {
+          syncToggle.classList.add('bg-secondary', 'justify-end');
+          syncToggle.classList.remove('bg-outline', 'justify-start');
+        } else {
+          syncToggle.classList.remove('bg-secondary', 'justify-end');
+          syncToggle.classList.add('bg-outline', 'justify-start');
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

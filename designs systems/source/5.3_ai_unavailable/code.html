@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.3 AI Unavailable — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-neutral flex flex-col relative pb-[112px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android transparent status bar (dark icons) -->
+    <div class="w-full px-margin pt-4 pb-2 flex items-center justify-between text-on-surface" aria-hidden="true">
+      <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">9:30</span>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-rounded text-[16px]">signal_cellular_alt</span>
+        <span class="material-symbols-rounded text-[16px]">wifi</span>
+        <span class="material-symbols-rounded text-[18px]">battery_full</span>
+      </div>
+    </div>
+
+    <main class="px-margin flex flex-col gap-section-gap">
+      <!-- Greeting header -->
+      <header class="flex items-center justify-between pt-1">
+        <div class="flex flex-col gap-1">
+          <span class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Fri 27 Nov</span>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Good morning, Tola</h1>
+        </div>
+        <button type="button" aria-label="Open settings" class="w-touch-target h-touch-target rounded-full flex items-center justify-center shrink-0">
+          <span class="w-11 h-11 rounded-full bg-tertiary-tint text-on-tertiary font-headline text-headline-sm flex items-center justify-center" data-design-text-token="headline-sm">T</span>
+        </button>
+      </header>
+
+      <!-- Midnight Hero Card with disabled Sun button + device-only notice -->
+      <article class="relative overflow-hidden rounded-xl bg-primary text-on-primary p-5 flex flex-col gap-md">
+        <div class="flex flex-col gap-sm">
+          <h2 class="font-headline text-headline-md text-on-primary" data-design-text-token="headline-md">Plan your day in one tap</h2>
+          <p class="font-body text-body-md text-on-dark-muted text-pretty" data-design-text-token="body-md">A realistic schedule from your tasks, habits and free time. You review it first.</p>
+        </div>
+
+        <div>
+          <button type="button" disabled class="h-button-height px-lg rounded-full bg-dark-glass text-on-dark-muted cursor-not-allowed inline-flex items-center justify-center gap-sm">
+            <span class="material-symbols-rounded text-[20px]" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Plan my day</span>
+          </button>
+        </div>
+
+        <!-- Dark-glass notice -->
+        <div class="rounded-md bg-dark-glass p-md flex flex-col gap-2">
+          <p class="font-body text-body-sm text-on-dark-muted text-balance" data-design-text-token="body-sm">This phone can&#39;t run the on-device model right now.</p>
+          <div class="flex items-center gap-md">
+            <button type="button" class="min-h-touch-target text-on-primary underline underline-offset-4 inline-flex items-center">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Plan manually</span>
+            </button>
+            <button type="button" class="min-h-touch-target text-on-primary underline underline-offset-4 inline-flex items-center">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Use hybrid</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Section: Top 3 for today (manual controls still work) -->
+      <section class="flex flex-col gap-gutter" aria-labelledby="top-3-heading">
+        <div class="flex items-center justify-between gap-gutter">
+          <h2 id="top-3-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Top 3 for today</h2>
+          <div class="h-8 px-gutter rounded-full bg-surface inline-flex items-center gap-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="#ECEAF4" stroke-width="3"></circle>
+              <path d="M 12 3 A 9 9 0 0 1 19.8 7.5" stroke="#FFC53D" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+            <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">1 of 6 done</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter">
+          <article class="rounded-lg bg-work-tint text-on-surface p-md flex items-center gap-gutter">
+            <span class="w-7 h-7 rounded-full bg-surface border-2 border-outline shrink-0"></span>
+            <div class="flex-1 min-w-0 flex flex-col gap-sm">
+              <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Draft brand guidelines intro</h3>
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="h-chip-height px-3 rounded-full bg-surface text-work-deep inline-flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-work shrink-0"></span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Work</span>
+                </span>
+                <span class="h-chip-height px-3 rounded-full bg-surface text-on-surface-muted inline-flex items-center">
+                  <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">45 min</span>
+                </span>
+              </div>
+            </div>
+            <button type="button" aria-label="Start focus" class="w-10 h-10 rounded-full bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+            </button>
+          </article>
+
+          <article class="rounded-lg bg-creative-tint text-on-surface p-md flex items-center gap-gutter">
+            <span class="w-7 h-7 rounded-full bg-surface border-2 border-outline shrink-0"></span>
+            <div class="flex-1 min-w-0 flex flex-col gap-sm">
+              <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Storyboard demo video</h3>
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="h-chip-height px-3 rounded-full bg-surface text-creative-deep inline-flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-creative shrink-0"></span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Creative</span>
+                </span>
+                <span class="h-chip-height px-3 rounded-full bg-surface text-on-surface-muted inline-flex items-center">
+                  <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">25 min</span>
+                </span>
+              </div>
+            </div>
+            <button type="button" aria-label="Start focus" class="w-10 h-10 rounded-full bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+            </button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Midnight Nav Pill + Android Gesture Bar -->
+    <div class="fixed bottom-0 inset-x-0 max-w-[412px] mx-auto px-margin pb-3 pt-sm pointer-events-none z-30 flex flex-col items-center gap-gutter">
+      <nav aria-label="Main navigation" class="pointer-events-auto w-full h-nav-height p-sm rounded-full bg-primary grid grid-cols-3 gap-xs shadow-[0_8px_24px_rgba(27,24,56,0.12)]">
+        <a href="#today" aria-current="page" class="h-touch-target rounded-full bg-surface text-primary inline-flex items-center justify-center gap-sm">
+          <span class="material-symbols-rounded text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">today</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Today</span>
+        </a>
+        <a href="#goals" class="h-touch-target rounded-full text-on-dark-muted hover:text-on-primary inline-flex items-center justify-center gap-sm">
+          <span class="material-symbols-rounded text-[22px]" aria-hidden="true">track_changes</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Goals</span>
+        </a>
+        <a href="#habits" class="h-touch-target rounded-full text-on-dark-muted hover:text-on-primary inline-flex items-center justify-center gap-sm">
+          <span class="material-symbols-rounded text-[22px]" aria-hidden="true">repeat</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Habits</span>
+        </a>
+      </nav>
+      <span class="w-[108px] h-1 rounded-full bg-on-surface/20" aria-hidden="true"></span>
+    </div>
+  </div>
+
+
+</body></html>

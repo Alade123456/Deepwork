@@ -1,0 +1,434 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4.1 Habits — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <!-- MOTION: Checking a habit fills the circle Sun and rolls the streak number up by one; history dots pop in with a stagger. -->
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-neutral flex flex-col relative pb-[180px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android transparent status bar (dark icons) -->
+    <div class="w-full px-margin pt-4 pb-2 flex items-center justify-between text-on-surface" aria-hidden="true">
+      <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">9:39</span>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-rounded text-[16px]">signal_cellular_alt</span>
+        <span class="material-symbols-rounded text-[16px]">wifi</span>
+        <span class="material-symbols-rounded text-[18px]">battery_full</span>
+      </div>
+    </div>
+
+    <main class="px-margin flex flex-col gap-section-gap">
+      <!-- Header -->
+      <header class="flex flex-col gap-1 pt-1">
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Habits</h1>
+        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Small steps, kept steady.</p>
+      </header>
+
+      <!-- Week strip: seven 44 x 64 px pills -->
+      <div class="grid grid-cols-7 gap-1" role="tablist" aria-label="Week days">
+        <button type="button" class="h-16 rounded-full bg-surface text-on-surface flex flex-col items-center justify-center gap-1">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Mon</span>
+          <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">23</span>
+          <span class="w-2 h-2 rounded-full bg-tertiary-strong"></span>
+        </button>
+        <button type="button" class="h-16 rounded-full bg-surface text-on-surface flex flex-col items-center justify-center gap-1">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Tue</span>
+          <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">24</span>
+          <span class="w-2 h-2 rounded-full bg-tertiary-strong"></span>
+        </button>
+        <button type="button" class="h-16 rounded-full bg-surface text-on-surface flex flex-col items-center justify-center gap-1">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Wed</span>
+          <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">25</span>
+          <span class="w-2 h-2 rounded-full bg-tertiary-strong"></span>
+        </button>
+        <button type="button" class="h-16 rounded-full bg-surface text-on-surface flex flex-col items-center justify-center gap-1">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Thu</span>
+          <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">26</span>
+          <span class="w-2 h-2 rounded-full bg-tertiary-strong"></span>
+        </button>
+        <button type="button" aria-selected="true" class="h-16 rounded-full bg-primary text-on-primary flex flex-col items-center justify-center gap-1">
+          <span class="font-label text-label-sm text-on-dark-muted" data-design-text-token="label-sm">Fri</span>
+          <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">27</span>
+          <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+        </button>
+        <button type="button" class="h-16 rounded-full bg-surface text-on-surface flex flex-col items-center justify-center gap-1">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Sat</span>
+          <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">28</span>
+          <span class="w-2 h-2 rounded-full bg-transparent"></span>
+        </button>
+        <button type="button" class="h-16 rounded-full bg-surface text-on-surface flex flex-col items-center justify-center gap-1">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Sun</span>
+          <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">29</span>
+          <span class="w-2 h-2 rounded-full bg-transparent"></span>
+        </button>
+      </div>
+
+      <!-- Section: Today with dotted timeline linking four habit rows -->
+      <section class="flex flex-col gap-gutter" aria-labelledby="habits-today-heading">
+        <h2 id="habits-today-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Today</h2>
+
+        <div class="relative flex flex-col gap-2">
+          <!-- Dotted vertical connector behind check circles -->
+          <div class="absolute left-3 top-8 bottom-8 border-l-2 border-dotted border-outline/50 pointer-events-none" aria-hidden="true"></div>
+
+          <!-- Habit 1: Morning stretch (checked) -->
+          <article class="habit-row flex items-center gap-2" data-done="true" data-streak="6" data-unit="day">
+            <button type="button" aria-label="Toggle Morning stretch" class="habit-check-btn w-7 h-7 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center shrink-0 z-10">
+              <span class="material-symbols-rounded text-[18px]" aria-hidden="true">check</span>
+            </button>
+            <div class="flex-1 min-w-0 rounded-lg bg-surface p-md flex items-center gap-gutter">
+              <div class="w-11 h-11 rounded-sm bg-personal-tint text-personal-deep flex items-center justify-center shrink-0">
+                <span class="material-symbols-rounded text-[22px]" aria-hidden="true">accessibility_new</span>
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Morning stretch</h3>
+                <span class="streak-text font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">6-day streak</span>
+                <div class="flex items-center gap-2 pt-1">
+                  <div class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-2 h-2 rounded-full bg-personal"></span>
+                    <span class="w-2 h-2 rounded-full bg-personal"></span>
+                    <span class="w-2 h-2 rounded-full bg-personal"></span>
+                    <span class="w-2 h-2 rounded-full bg-personal"></span>
+                    <span class="w-2 h-2 rounded-full bg-personal"></span>
+                    <span class="w-2 h-2 rounded-full bg-personal"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                  </div>
+                  <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Daily</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Habit 2: Read 20 pages -->
+          <article class="habit-row flex items-center gap-2" data-done="false" data-streak="3" data-unit="day">
+            <button type="button" aria-label="Toggle Read 20 pages" class="habit-check-btn w-7 h-7 rounded-full bg-surface border-2 border-outline flex items-center justify-center shrink-0 z-10">
+              <span class="material-symbols-rounded text-[18px] text-on-tertiary hidden" aria-hidden="true">check</span>
+            </button>
+            <div class="flex-1 min-w-0 rounded-lg bg-surface p-md flex items-center gap-gutter">
+              <div class="w-11 h-11 rounded-sm bg-study-tint text-study-deep flex items-center justify-center shrink-0">
+                <span class="material-symbols-rounded text-[22px]" aria-hidden="true">menu_book</span>
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Read 20 pages</h3>
+                <span class="streak-text font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">3-day streak</span>
+                <div class="flex items-center gap-2 pt-1">
+                  <div class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-2 h-2 rounded-full bg-study"></span>
+                    <span class="w-2 h-2 rounded-full bg-study"></span>
+                    <span class="w-2 h-2 rounded-full bg-study"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                  </div>
+                  <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Daily</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Habit 3: Weekly review -->
+          <article class="habit-row flex items-center gap-2" data-done="false" data-streak="2" data-unit="week">
+            <button type="button" aria-label="Toggle Weekly review" class="habit-check-btn w-7 h-7 rounded-full bg-surface border-2 border-outline flex items-center justify-center shrink-0 z-10">
+              <span class="material-symbols-rounded text-[18px] text-on-tertiary hidden" aria-hidden="true">check</span>
+            </button>
+            <div class="flex-1 min-w-0 rounded-lg bg-surface p-md flex items-center gap-gutter">
+              <div class="w-11 h-11 rounded-sm bg-work-tint text-work-deep flex items-center justify-center shrink-0">
+                <span class="material-symbols-rounded text-[22px]" aria-hidden="true">fact_check</span>
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Weekly review</h3>
+                <span class="streak-text font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">2-week streak</span>
+                <div class="flex items-center gap-2 pt-1">
+                  <div class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-2 h-2 rounded-full bg-work"></span>
+                    <span class="w-2 h-2 rounded-full bg-work"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                  </div>
+                  <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Weekly on Sunday</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Habit 4: Sketch for 15 minutes -->
+          <article class="habit-row flex items-center gap-2" data-done="false" data-streak="1" data-unit="day">
+            <button type="button" aria-label="Toggle Sketch for 15 minutes" class="habit-check-btn w-7 h-7 rounded-full bg-surface border-2 border-outline flex items-center justify-center shrink-0 z-10">
+              <span class="material-symbols-rounded text-[18px] text-on-tertiary hidden" aria-hidden="true">check</span>
+            </button>
+            <div class="flex-1 min-w-0 rounded-lg bg-surface p-md flex items-center gap-gutter">
+              <div class="w-11 h-11 rounded-sm bg-creative-tint text-creative-deep flex items-center justify-center shrink-0">
+                <span class="material-symbols-rounded text-[22px]" aria-hidden="true">brush</span>
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Sketch for 15 minutes</h3>
+                <span class="streak-text font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">1-day streak</span>
+                <div class="flex items-center gap-2 pt-1">
+                  <div class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-2 h-2 rounded-full bg-creative"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                    <span class="w-2 h-2 rounded-full bg-hairline"></span>
+                  </div>
+                  <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Daily</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- AI reflection card (Ultramarine tint, 32 px radius) -->
+      <article id="ai-habit-card" class="rounded-xl bg-secondary-tint p-5 flex flex-col gap-gutter">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-rounded text-[20px] text-secondary" aria-hidden="true">auto_awesome</span>
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">A short reflection</h2>
+          </div>
+          <span class="h-chip-height px-3 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center gap-2 shrink-0">
+            <span class="material-symbols-rounded text-[15px]" aria-hidden="true">smartphone</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">On device</span>
+          </span>
+        </div>
+
+        <p class="font-body text-body-md text-secondary-deep text-pretty" data-design-text-token="body-md">
+          You keep mornings steadier than evenings. Moving Read 20 pages to after lunch might help.
+        </p>
+
+        <div class="flex justify-end">
+          <button id="dismiss-ai-card" type="button" class="min-h-touch-target px-3 rounded-full text-secondary hover:bg-surface/60 inline-flex items-center justify-center">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dismiss</span>
+          </button>
+        </div>
+      </article>
+    </main>
+
+    <!-- Floating Action Button + Nav Pill + Android Gesture Bar -->
+    <div class="fixed bottom-0 inset-x-0 max-w-[412px] mx-auto px-margin pb-3 pt-sm pointer-events-none z-30 flex flex-col gap-4">
+      <div class="flex justify-end">
+        <button type="button" class="pointer-events-auto h-button-height px-5 rounded-lg bg-primary hover:bg-primary-pressed active:scale-[0.97] text-on-primary shadow-[0_8px_24px_rgba(27,24,56,0.12)] inline-flex items-center justify-center gap-sm transition-transform duration-press">
+          <span class="material-symbols-rounded text-[22px]" aria-hidden="true">add</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Add habit</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter">
+        <nav aria-label="Main navigation" class="pointer-events-auto w-full h-nav-height p-sm rounded-full bg-primary grid grid-cols-3 gap-xs shadow-[0_8px_24px_rgba(27,24,56,0.12)]">
+          <a href="#today" class="h-touch-target rounded-full text-on-dark-muted hover:text-on-primary inline-flex items-center justify-center gap-sm">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">today</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Today</span>
+          </a>
+          <a href="#goals" class="h-touch-target rounded-full text-on-dark-muted hover:text-on-primary inline-flex items-center justify-center gap-sm">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">track_changes</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Goals</span>
+          </a>
+          <a href="#habits" aria-current="page" class="h-touch-target rounded-full bg-surface text-primary inline-flex items-center justify-center gap-sm">
+            <span class="material-symbols-rounded text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">repeat</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Habits</span>
+          </a>
+        </nav>
+        <span class="w-[108px] h-1 rounded-full bg-on-surface/20" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.habit-row').forEach((row) => {
+        const btn = row.querySelector('.habit-check-btn');
+        const icon = btn.querySelector('.material-symbols-rounded');
+        const streakEl = row.querySelector('.streak-text');
+        const baseStreak = Number(row.dataset.streak);
+        const unit = row.dataset.unit;
+
+        btn.addEventListener('click', () => {
+          const nextDone = row.dataset.done !== 'true';
+          row.dataset.done = String(nextDone);
+          if (nextDone) {
+            btn.classList.remove('bg-surface', 'border-2', 'border-outline');
+            btn.classList.add('bg-tertiary', 'text-on-tertiary');
+            icon.classList.remove('hidden');
+            streakEl.textContent = (baseStreak + (baseStreak === 6 ? 0 : 1)) + '-' + unit + ' streak';
+          } else {
+            btn.classList.add('bg-surface', 'border-2', 'border-outline');
+            btn.classList.remove('bg-tertiary', 'text-on-tertiary');
+            icon.classList.add('hidden');
+            streakEl.textContent = (baseStreak === 6 ? 5 : baseStreak) + '-' + unit + ' streak';
+          }
+        });
+      });
+
+      const dismissBtn = document.getElementById('dismiss-ai-card');
+      const aiCard = document.getElementById('ai-habit-card');
+      dismissBtn.addEventListener('click', () => {
+        aiCard.classList.add('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

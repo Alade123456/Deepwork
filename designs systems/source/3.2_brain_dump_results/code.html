@@ -1,0 +1,437 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3.2 Brain Dump Results — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes staggerIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-item { animation: staggerIn 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+  </style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <!-- MOTION: Rows stagger in; unchecking dims a row to 50%; the Save label updates with a count roll. -->
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-neutral flex flex-col relative pb-[120px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android transparent status bar (dark icons) -->
+    <div class="w-full px-margin pt-4 pb-2 flex items-center justify-between text-on-surface" aria-hidden="true">
+      <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">9:32</span>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-rounded text-[16px]">signal_cellular_alt</span>
+        <span class="material-symbols-rounded text-[16px]">wifi</span>
+        <span class="material-symbols-rounded text-[18px]">battery_full</span>
+      </div>
+    </div>
+
+    <main class="px-margin flex flex-col gap-md">
+      <!-- Top bar: Back button + Title + Cloud AI source chip -->
+      <header class="flex flex-col gap-sm pt-1">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-gutter min-w-0">
+            <!-- COMPONENT: button-icon -->
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" class="w-touch-target h-touch-target rounded-full bg-surface text-on-surface hover:bg-surface-muted active:scale-[0.97] inline-flex items-center justify-center shrink-0 transition-transform duration-press">
+              <span class="material-symbols-rounded text-[24px]" aria-hidden="true">arrow_back</span>
+            </button>
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">6 tasks found</h1>
+          </div>
+
+          <!-- COMPONENT: chip-source-cloud -->
+          <button id="ai-source-btn" data-component-id="chip-source-cloud" data-component-type="chip" data-component-variant="with-icon" type="button" class="h-chip-height px-3 rounded-full bg-secondary-tint text-secondary inline-flex items-center gap-2 shrink-0">
+            <span class="material-symbols-rounded text-[15px]" aria-hidden="true">cloud</span>
+            <span id="ai-source-label" class="font-label text-label-md" data-design-text-token="label-md">Cloud</span>
+          </button>
+        </div>
+
+        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Review and edit. Only the ones you select are saved.</p>
+      </header>
+
+      <!-- Selection summary + Select all -->
+      <div class="flex items-center justify-between">
+        <span id="selected-count-label" class="font-body text-body-md text-on-surface-muted tabular-nums" data-design-text-token="body-md">4 of 6 selected</span>
+        <button id="select-all-btn" data-component-id="button-text-compact" data-component-type="button" data-component-variant="tertiary" type="button" class="min-h-touch-target px-3 rounded-full text-secondary hover:bg-secondary-tint/50 inline-flex items-center justify-center">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Select all</span>
+        </button>
+      </div>
+
+      <!-- 6 extracted task cards -->
+      <section class="flex flex-col gap-2" aria-label="Suggested tasks">
+        <!-- 1. Checked: Email Mr. Okoye about logo revisions -->
+        <article class="result-row stagger-item rounded-md bg-surface p-md flex items-center gap-gutter transition-opacity duration-state-change" data-checked="true">
+          <button type="button" aria-label="Toggle Email Mr. Okoye about logo revisions" class="row-check-btn w-touch-target h-touch-target -ml-sm -mt-2 flex items-center justify-center shrink-0">
+            <span class="check-box w-6 h-6 rounded-xs bg-secondary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-rounded text-[18px]" aria-hidden="true">check</span>
+            </span>
+          </button>
+          <div class="flex-1 min-w-0 flex flex-col gap-sm">
+            <h2 class="font-label text-label-lg text-on-surface text-balance" data-design-text-token="label-lg">Email Mr. Okoye about logo revisions</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="h-chip-height px-3 rounded-full bg-error-tint text-error-deep inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">High</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-work-tint text-work-deep inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-work shrink-0"></span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Work</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">10 min</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Today</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Checked: Finish ethics essay outline -->
+        <article class="result-row stagger-item rounded-md bg-surface p-md flex items-center gap-gutter transition-opacity duration-state-change" data-checked="true">
+          <button type="button" aria-label="Toggle Finish ethics essay outline" class="row-check-btn w-touch-target h-touch-target -ml-sm -mt-2 flex items-center justify-center shrink-0">
+            <span class="check-box w-6 h-6 rounded-xs bg-secondary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-rounded text-[18px]" aria-hidden="true">check</span>
+            </span>
+          </button>
+          <div class="flex-1 min-w-0 flex flex-col gap-sm">
+            <h2 class="font-label text-label-lg text-on-surface text-balance" data-design-text-token="label-lg">Finish ethics essay outline</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="h-chip-height px-3 rounded-full bg-error-tint text-error-deep inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">High</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-study-tint text-study-deep inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-study shrink-0"></span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Study</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">45 min</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Fri</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Checked: Buy data bundle -->
+        <article class="result-row stagger-item rounded-md bg-surface p-md flex items-center gap-gutter transition-opacity duration-state-change" data-checked="true">
+          <button type="button" aria-label="Toggle Buy data bundle" class="row-check-btn w-touch-target h-touch-target -ml-sm -mt-2 flex items-center justify-center shrink-0">
+            <span class="check-box w-6 h-6 rounded-xs bg-secondary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-rounded text-[18px]" aria-hidden="true">check</span>
+            </span>
+          </button>
+          <div class="flex-1 min-w-0 flex flex-col gap-sm">
+            <h2 class="font-label text-label-lg text-on-surface text-balance" data-design-text-token="label-lg">Buy data bundle</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Low</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-personal-tint text-personal-deep inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-personal shrink-0"></span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Personal</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">5 min</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Today</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Checked: Record demo video (with dashed Flag chips) -->
+        <article class="result-row stagger-item rounded-md bg-surface p-md flex items-center gap-gutter transition-opacity duration-state-change" data-checked="true">
+          <button type="button" aria-label="Toggle Record demo video" class="row-check-btn w-touch-target h-touch-target -ml-sm -mt-2 flex items-center justify-center shrink-0">
+            <span class="check-box w-6 h-6 rounded-xs bg-secondary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-rounded text-[18px]" aria-hidden="true">check</span>
+            </span>
+          </button>
+          <div class="flex-1 min-w-0 flex flex-col gap-sm">
+            <h2 class="font-label text-label-lg text-on-surface text-balance" data-design-text-token="label-lg">Record demo video</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="h-chip-height px-3 rounded-full bg-tertiary-tint text-tertiary-deep inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Medium</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-creative-tint text-creative-deep inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-creative shrink-0"></span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Creative</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-tertiary-tint border border-dashed border-outline text-tertiary-deep inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Estimate?</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-tertiary-tint border border-dashed border-outline text-tertiary-deep inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Confirm day</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Unchecked: Call mum -->
+        <article class="result-row stagger-item rounded-md bg-surface p-md flex items-center gap-gutter opacity-50 transition-opacity duration-state-change" data-checked="false">
+          <button type="button" aria-label="Toggle Call mum" class="row-check-btn w-touch-target h-touch-target -ml-sm -mt-2 flex items-center justify-center shrink-0">
+            <span class="check-box w-6 h-6 rounded-xs bg-surface border-2 border-outline flex items-center justify-center">
+              <span class="material-symbols-rounded text-[18px] text-on-primary hidden" aria-hidden="true">check</span>
+            </span>
+          </button>
+          <div class="flex-1 min-w-0 flex flex-col gap-sm">
+            <h2 class="font-label text-label-lg text-on-surface text-balance" data-design-text-token="label-lg">Call mum</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Low</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-personal-tint text-personal-deep inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-personal shrink-0"></span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Personal</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center">
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">15 min</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-tertiary-tint text-tertiary-deep inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Set date</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Unchecked: Start running again -->
+        <article class="result-row stagger-item rounded-md bg-surface p-md flex items-center gap-gutter opacity-50 transition-opacity duration-state-change" data-checked="false">
+          <button type="button" aria-label="Toggle Start running again" class="row-check-btn w-touch-target h-touch-target -ml-sm -mt-2 flex items-center justify-center shrink-0">
+            <span class="check-box w-6 h-6 rounded-xs bg-surface border-2 border-outline flex items-center justify-center">
+              <span class="material-symbols-rounded text-[18px] text-on-primary hidden" aria-hidden="true">check</span>
+            </span>
+          </button>
+          <div class="flex-1 min-w-0 flex flex-col gap-sm">
+            <h2 class="font-label text-label-lg text-on-surface text-balance" data-design-text-token="label-lg">Start running again</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="h-chip-height px-3 rounded-full bg-tertiary-tint text-tertiary-deep inline-flex items-center">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Medium</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-personal-tint text-personal-deep inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-personal shrink-0"></span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Personal</span>
+              </span>
+              <span class="h-chip-height px-3 rounded-full bg-secondary-tint text-secondary inline-flex items-center gap-1">
+                <span class="material-symbols-rounded text-[14px]" aria-hidden="true">auto_awesome</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Make it a goal</span>
+              </span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Sticky Dual Footer -->
+    <footer class="fixed bottom-0 inset-x-0 max-w-[412px] mx-auto bg-neutral border-t border-hairline px-margin pt-3 pb-3 flex flex-col gap-sm z-30">
+      <div class="grid grid-cols-2 gap-gutter items-center">
+        <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-button-height px-md rounded-full text-secondary hover:bg-secondary-tint/40 active:scale-[0.97] inline-flex items-center justify-center transition-transform duration-press">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Back to notes</span>
+        </button>
+
+        <button id="save-tasks-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-button-height px-md rounded-full bg-primary hover:bg-primary-pressed active:scale-[0.97] text-on-primary inline-flex items-center justify-center transition-transform duration-press">
+          <span id="save-tasks-label" class="font-label text-label-lg" data-design-text-token="label-lg">Save 4 tasks</span>
+        </button>
+      </div>
+      <span class="w-[108px] h-1 rounded-full bg-on-surface/20 mx-auto" aria-hidden="true"></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const rows = document.querySelectorAll('.result-row');
+      const countLabel = document.getElementById('selected-count-label');
+      const saveLabel = document.getElementById('save-tasks-label');
+      const selectAllBtn = document.getElementById('select-all-btn');
+      const sourceBtn = document.getElementById('ai-source-btn');
+      const sourceLabel = document.getElementById('ai-source-label');
+      let expanded = false;
+
+      function syncRowUI(row, checked) {
+        row.dataset.checked = String(checked);
+        const box = row.querySelector('.check-box');
+        const icon = box.querySelector('.material-symbols-rounded');
+        if (checked) {
+          row.classList.remove('opacity-50');
+          box.classList.remove('bg-surface', 'border-2', 'border-outline');
+          box.classList.add('bg-secondary', 'text-on-primary');
+          icon.classList.remove('hidden');
+        } else {
+          row.classList.add('opacity-50');
+          box.classList.add('bg-surface', 'border-2', 'border-outline');
+          box.classList.remove('bg-secondary', 'text-on-primary');
+          icon.classList.add('hidden');
+        }
+      }
+
+      function updateSummary() {
+        const count = Array.from(rows).filter((r) => r.dataset.checked === 'true').length;
+        countLabel.textContent = count + ' of 6 selected';
+        saveLabel.textContent = 'Save ' + count + (count === 1 ? ' task' : ' tasks');
+      }
+
+      rows.forEach((row) => {
+        row.querySelector('.row-check-btn').addEventListener('click', () => {
+          syncRowUI(row, row.dataset.checked !== 'true');
+          updateSummary();
+        });
+      });
+
+      selectAllBtn.addEventListener('click', () => {
+        const allChecked = Array.from(rows).every((r) => r.dataset.checked === 'true');
+        rows.forEach((r) => syncRowUI(r, !allChecked));
+        updateSummary();
+      });
+
+      sourceBtn.addEventListener('click', () => {
+        expanded = !expanded;
+        sourceLabel.textContent = expanded ? 'Enhanced in the cloud' : 'Cloud';
+      });
+    })();
+  </script>
+
+
+</body></html>

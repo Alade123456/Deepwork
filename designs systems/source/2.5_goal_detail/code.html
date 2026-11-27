@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.5 Goal Detail — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <!-- MOTION: The card expands from the Goals tile; the ring eases to 50% and the pill bar fills over 500 ms; bars grow with a 40 ms stagger. -->
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-neutral flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android transparent status bar (dark icons) -->
+    <div class="w-full px-margin pt-4 pb-2 flex items-center justify-between text-on-surface" aria-hidden="true">
+      <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">9:37</span>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-rounded text-[16px]">signal_cellular_alt</span>
+        <span class="material-symbols-rounded text-[16px]">wifi</span>
+        <span class="material-symbols-rounded text-[18px]">battery_full</span>
+      </div>
+    </div>
+
+    <main class="px-margin flex flex-col gap-section-gap">
+      <!-- Top bar + Title -->
+      <header class="flex flex-col gap-md pt-1">
+        <div class="flex items-center justify-between">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" class="w-touch-target h-touch-target rounded-full bg-surface text-on-surface hover:bg-surface-muted active:scale-[0.97] inline-flex items-center justify-center transition-transform duration-press">
+            <span class="material-symbols-rounded text-[24px]" aria-hidden="true">arrow_back</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" aria-label="Edit goal" class="w-touch-target h-touch-target rounded-full bg-surface text-on-surface hover:bg-surface-muted inline-flex items-center justify-center">
+              <span class="material-symbols-rounded text-[22px]" aria-hidden="true">edit</span>
+            </button>
+            <button type="button" aria-label="More options" class="w-touch-target h-touch-target rounded-full bg-surface text-on-surface hover:bg-surface-muted inline-flex items-center justify-center">
+              <span class="material-symbols-rounded text-[22px]" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <span class="h-chip-height px-3 rounded-full bg-creative-tint text-creative-deep inline-flex items-center gap-2 w-fit">
+            <span class="w-2 h-2 rounded-full bg-creative shrink-0"></span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Creative</span>
+          </span>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Launch my portfolio with 4 case studies by 31 January</h1>
+          <p class="font-body text-body-md text-on-surface-muted tabular-nums" data-design-text-token="body-md">Due 31 Jan, 65 days left</p>
+        </div>
+      </header>
+
+      <!-- Dual Progress Card: Outcome Focus Ring + Tasks Pill Bar -->
+      <section class="rounded-xl bg-surface p-5 flex flex-col gap-md" aria-label="Progress">
+        <div class="grid grid-cols-2 gap-md items-center">
+          <!-- Left: 120 px Ultramarine Focus Ring at 50% -->
+          <div class="flex flex-col items-center text-center gap-2">
+            <div class="relative w-[120px] h-[120px] flex items-center justify-center">
+              <svg class="w-[120px] h-[120px] -rotate-90" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="48" stroke="#E6E3FF" stroke-width="10"></circle>
+                <circle cx="60" cy="60" r="48" stroke="#4A3DF0" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="150.8"></circle>
+              </svg>
+              <span class="absolute font-numeral text-numeral-lg text-on-surface tabular-nums" data-design-text-token="numeral-lg">50%</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-body-md font-bold text-on-surface" data-design-text-token="body-md">Outcome progress</span>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">2 of 4 case studies live</span>
+            </div>
+          </div>
+
+          <!-- Right: Tasks Pill Bar at 67% -->
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-body-md font-bold text-on-surface" data-design-text-token="body-md">Tasks</span>
+            <div class="w-full h-5 rounded-full bg-tertiary-tint overflow-hidden p-1">
+              <div class="h-full w-2/3 rounded-full bg-tertiary"></div>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">6 of 9 done</span>
+          </div>
+        </div>
+
+        <p class="font-body text-body-sm text-on-surface-muted pt-2 border-t border-hairline" data-design-text-token="body-sm">
+          Outcome moves when milestones are met. Tasks track the work behind them.
+        </p>
+      </section>
+
+      <!-- Section: Milestones -->
+      <section class="flex flex-col gap-gutter" aria-labelledby="detail-milestones">
+        <h2 id="detail-milestones" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Milestones</h2>
+        <div class="rounded-lg bg-surface p-md flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-gutter">
+            <div class="flex items-center gap-gutter">
+              <span class="w-7 h-7 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+                <span class="material-symbols-rounded text-[18px]" aria-hidden="true">check</span>
+              </span>
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Wireframes approved</span>
+            </div>
+            <span class="font-label text-label-md text-on-surface-muted tabular-nums" data-design-text-token="label-md">5 Dec</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter">
+            <div class="flex items-center gap-gutter">
+              <span class="w-7 h-7 rounded-full bg-surface border-2 border-secondary flex items-center justify-center shrink-0">
+                <span class="w-2 h-2 rounded-full bg-secondary"></span>
+              </span>
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Case studies drafted</span>
+            </div>
+            <span class="font-label text-label-md text-secondary tabular-nums" data-design-text-token="label-md">20 Dec</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter">
+            <div class="flex items-center gap-gutter">
+              <span class="w-7 h-7 rounded-full bg-surface border-2 border-outline shrink-0"></span>
+              <span class="font-label text-label-lg text-on-surface-muted" data-design-text-token="label-lg">Site live</span>
+            </div>
+            <span class="font-label text-label-md text-on-surface-muted tabular-nums" data-design-text-token="label-md">31 Jan</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Focus this week -->
+      <section class="flex flex-col gap-gutter" aria-labelledby="focus-week-heading">
+        <h2 id="focus-week-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Focus this week</h2>
+        <div class="rounded-lg bg-surface p-md flex flex-col gap-md">
+          <div class="flex items-baseline gap-2">
+            <span class="font-numeral text-numeral-lg text-on-surface tabular-nums" data-design-text-token="numeral-lg">3 h 25 min</span>
+            <span class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">focused on this goal</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-2 items-end pt-2" aria-label="Weekly focus bars">
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-6 h-24 rounded-full bg-creative-tint flex items-end p-1"><div class="w-full h-10 rounded-full bg-creative"></div></div>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">M</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-6 h-24 rounded-full bg-creative-tint flex items-end p-1"><div class="w-full h-14 rounded-full bg-creative"></div></div>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">T</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-6 h-24 rounded-full bg-creative-tint flex items-end p-1"><div class="w-full h-6 rounded-full bg-creative"></div></div>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">W</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-6 h-24 rounded-full bg-creative-tint flex items-end p-1"><div class="w-full h-16 rounded-full bg-creative"></div></div>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">T</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-6 h-24 rounded-full bg-secondary-tint flex items-end p-1"><div class="w-full h-12 rounded-full bg-secondary"></div></div>
+              <span class="font-label text-label-sm text-secondary" data-design-text-token="label-sm">F</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-6 h-24 rounded-full bg-creative-tint flex items-end p-1"></div>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">S</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-6 h-24 rounded-full bg-creative-tint flex items-end p-1"></div>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">S</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Next tasks -->
+      <section class="flex flex-col gap-gutter" aria-labelledby="next-tasks-heading">
+        <h2 id="next-tasks-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Next tasks</h2>
+        <div class="rounded-lg bg-surface divide-y divide-hairline overflow-hidden">
+          <div class="min-h-row-min-height p-md flex items-center gap-gutter">
+            <span class="w-7 h-7 rounded-full bg-surface border-2 border-outline shrink-0"></span>
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Write case study 3 draft</span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center w-fit">
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">45 min</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="min-h-row-min-height p-md flex items-center gap-gutter">
+            <span class="w-7 h-7 rounded-full bg-surface border-2 border-outline shrink-0"></span>
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Connect custom domain DNS</span>
+              <span class="h-chip-height px-3 rounded-full bg-surface-muted text-on-surface-muted inline-flex items-center w-fit">
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">20 min</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Primary CTA -->
+    <footer class="fixed bottom-0 inset-x-0 max-w-[412px] mx-auto px-margin pt-3 pb-3 flex flex-col gap-sm z-30 pointer-events-none">
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="pointer-events-auto w-full h-button-height px-lg rounded-full bg-primary hover:bg-primary-pressed active:scale-[0.97] text-on-primary shadow-[0_8px_24px_rgba(27,24,56,0.12)] inline-flex items-center justify-center gap-sm transition-transform duration-press">
+        <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Start focus</span>
+      </button>
+      <span class="w-[108px] h-1 rounded-full bg-on-surface/20 mx-auto" aria-hidden="true"></span>
+    </footer>
+  </div>
+
+
+</body></html>

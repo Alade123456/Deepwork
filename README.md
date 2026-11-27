@@ -1,56 +1,71 @@
-# Welcome to your Expo app 👋
+# Deep Work
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Deep Work is a native Android productivity app being built for the #BuildHybridAI 2026 hackathon. It helps people turn ambitions into SMART goals, break them into daily tasks, and follow through with focused work.
 
-## Get started
+**Core journey:** Set a goal → clarify it with AI → approve next steps → plan today → focus → reflect.
 
-1. Install dependencies
+The intended experience is calm, clean, and professionally designed. Genuine Firebase AI Logic hybrid inference is a core requirement.
 
-   ```bash
-   npm install
-   ```
+## Current status
 
-2. Start the app
+The repository contains an Expo starter with Expo Router, TypeScript strict mode, sample screens, and starter assets. The manifest specifies Expo 58, React Native 0.88, and React 19.3. Product features and approved final designs are pending implementation.
 
-   ```bash
-   npx expo start
-   ```
+NativeWind v5 RC0 is configured with Tailwind CSS v4 and the matching React Native CSS engine. Zustand, AsyncStorage, Firebase Authentication, Firebase AI Logic, App Check, and optional Firestore sync are planned; they are not installed in the current manifest. Google sign-in, Calendar publishing, local inference, cloud fallback, and offline AI have not been verified. Dependency additions require approval under [the engineering instructions](AGENTS.md).
 
-In the output, you'll find options to open the app in a
+## Local setup
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Run commands from this directory (`Deepwork/`):
 
 ```bash
-npm run reset-project
+npm install
+npm start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+To open the development server for Android:
 
-### Other setup steps
+```bash
+npm run android
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+This starts Expo for an Android target; it does not produce an installable release build. Expo Go can preview supported starter functionality but must not be assumed to support the required native AI integration.
 
-## Learn more
+Before implementing AI, verify official Firebase Android hybrid APIs, supported devices, native SDK requirements, and the smallest viable React Native bridge. Explain any bridge or stack adjustment before proceeding. Prove genuine local inference and permitted cloud fallback on a compatible physical Android device. Native modules unavailable in Expo Go require a development build; native integration and EAS configuration remain pending.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Styling
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The setup follows the [NativeWind v5 installation guide](https://www.nativewind.dev/v5/getting-started/installation), using exact versions `nativewind@5.0.0-rc.0`, `react-native-css@3.1.0-rc.0`, `tailwindcss@4.1.12`, and `@tailwindcss/postcss@4.1.12`. Lightning CSS is pinned and overridden to `1.30.1`.
 
-## Join the community
+`metro.config.js` wraps Expo's default configuration with `withNativewind`. `postcss.config.mjs` enables Tailwind. The root layout imports `src/global.css` and loads the bundled fonts. `nativewind-env.d.ts` supplies the v5 types and is included by `tsconfig.json`. Babel uses Expo's default preset without a custom config.
 
-Join our community of developers creating universal apps.
+The starter home screen uses `className` for its outer layout and title alignment. After changing the styling configuration, restart Metro with:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx expo start --clear
+```
+
+## Checks
+
+```bash
+npm run lint
+npx tsc --noEmit
+```
+
+ESLint and the SDK-compatible Expo configuration are installed with approval. The web tab button uses the native element ref type expected by Pressable, and the web color-scheme hook uses React's hydration snapshots.
+
+Verified on Windows on 2026-11-25: lint, TypeScript checking, Tailwind utility generation, native CSS compilation, and Android/web bundle exports passed. Physical-device rendering and native inference remain unverified.
+
+## Documentation
+
+- [Project-wide engineering instructions](AGENTS.md)
+- [Product requirements, user flows, and design rules](docs/PRODUCT.md)
+- [Stitch screen PNGs and typography](designs%20systems/README.md)
+- [Architecture, privacy, persistence, and native integrations](docs/ENGINEERING.md)
+- [Acceptance checks, physical-device evidence, and delivery](docs/VERIFICATION.md)
+
+AI processing mode, optional cloud sync, and Calendar access are separate choices. Personal productivity data stays on-device by default, and AI proposals require approval before saving.
+
+## Delivery and license
+
+An installable Android build, installation/judging instructions, screenshots, a public English demo video under three minutes, and Devpost submission remain pending. Verify current official hackathon requirements before final submission; see the [delivery checklist](docs/VERIFICATION.md#hackathon-delivery).
+
+The existing [MIT license](LICENSE) retains its Expo attribution. Public repository availability and final submission readiness have not been verified.

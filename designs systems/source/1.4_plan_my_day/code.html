@@ -1,0 +1,358 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1.4 Plan My Day — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes staggerIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-1 { animation: staggerIn 240ms cubic-bezier(0.2, 0, 0, 1) 40ms both; }
+    .stagger-2 { animation: staggerIn 240ms cubic-bezier(0.2, 0, 0, 1) 80ms both; }
+    .stagger-3 { animation: staggerIn 240ms cubic-bezier(0.2, 0, 0, 1) 120ms both; }
+    .stagger-4 { animation: staggerIn 240ms cubic-bezier(0.2, 0, 0, 1) 160ms both; }
+    .stagger-5 { animation: staggerIn 240ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
+    .stagger-6 { animation: staggerIn 240ms cubic-bezier(0.2, 0, 0, 1) 240ms both; }
+  </style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <!-- MOTION: While thinking, an aurora shimmer circles the Today hero border and skeleton blocks pulse; blocks then stagger in. Apply morphs into a check, then the screen closes. -->
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-neutral flex flex-col relative pb-[136px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android transparent status bar (dark icons) -->
+    <div class="w-full px-margin pt-4 pb-2 flex items-center justify-between text-on-surface" aria-hidden="true">
+      <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">9:31</span>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-rounded text-[16px]">signal_cellular_alt</span>
+        <span class="material-symbols-rounded text-[16px]">wifi</span>
+        <span class="material-symbols-rounded text-[18px]">battery_full</span>
+      </div>
+    </div>
+
+    <main class="px-margin flex flex-col gap-lg">
+      <!-- Top bar: Back button + Title + AI source chip -->
+      <header class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-gutter min-w-0">
+            <!-- COMPONENT: button-icon -->
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" class="w-touch-target h-touch-target rounded-full bg-surface text-on-surface hover:bg-surface-muted active:scale-[0.97] inline-flex items-center justify-center shrink-0 transition-transform duration-press">
+              <span class="material-symbols-rounded text-[24px]" aria-hidden="true">arrow_back</span>
+            </button>
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Your plan for today</h1>
+          </div>
+
+          <!-- COMPONENT: chip-with-icon -->
+          <button id="ai-source-btn" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="h-chip-height px-3 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center gap-2 shrink-0">
+            <span class="material-symbols-rounded text-[15px]" aria-hidden="true">smartphone</span>
+            <span id="ai-source-label" class="font-label text-label-md" data-design-text-token="label-md">On device</span>
+          </button>
+        </div>
+
+        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">4 tasks and 2 habits. Nothing changes until you apply.</p>
+      </header>
+
+      <!-- Vertical timeline -->
+      <section class="relative flex flex-col gap-gutter" aria-label="Suggested schedule">
+        <div class="absolute left-[68px] top-4 bottom-7 border-l-2 border-dotted border-outline/50 pointer-events-none" aria-hidden="true"></div>
+
+        <!-- 8:00 am: Habit pill Morning stretch -->
+        <div class="stagger-1 flex items-center gap-gutter">
+          <span class="w-[52px] shrink-0 font-label text-label-md text-on-surface-muted tabular-nums text-right" data-design-text-token="label-md">8:00 am</span>
+          <div class="w-3 h-3 rounded-full bg-personal border-2 border-neutral shrink-0 z-10" aria-hidden="true"></div>
+          <div class="flex-1 min-w-0 rounded-full bg-personal-tint px-md py-sm flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Morning stretch</span>
+              <span class="h-chip-height px-3 rounded-full bg-surface text-personal-deep inline-flex items-center shrink-0">
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">10 min</span>
+              </span>
+            </div>
+            <button type="button" aria-label="Swap Morning stretch" class="w-10 h-10 rounded-full bg-surface/80 text-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">swap_horiz</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 9:30 to 10:15 am: Work block -->
+        <div class="stagger-2 flex items-center gap-gutter">
+          <span class="w-[52px] shrink-0 font-label text-label-md text-on-surface-muted tabular-nums text-right" data-design-text-token="label-md">9:30 am</span>
+          <div class="w-3 h-3 rounded-full bg-work border-2 border-neutral shrink-0 z-10" aria-hidden="true"></div>
+          <article class="flex-1 min-w-0 rounded-lg bg-work-tint p-md flex items-center justify-between gap-gutter">
+            <div class="flex-1 min-w-0 flex flex-col gap-sm">
+              <span class="font-body text-body-sm text-work-deep tabular-nums" data-design-text-token="body-sm">9:30 to 10:15 am</span>
+              <h2 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Draft brand guidelines intro</h2>
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="h-chip-height px-3 rounded-full bg-surface text-work-deep inline-flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-work shrink-0"></span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Work</span>
+                </span>
+                <span class="h-chip-height px-3 rounded-full bg-surface text-on-surface-muted inline-flex items-center">
+                  <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">45 min</span>
+                </span>
+              </div>
+            </div>
+            <button type="button" aria-label="Swap Draft brand guidelines intro" class="w-10 h-10 rounded-full bg-surface text-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">swap_horiz</span>
+            </button>
+          </article>
+        </div>
+
+        <!-- Dotted gap: 15 min free -->
+        <div class="flex items-center gap-gutter py-1">
+          <span class="w-[52px] shrink-0"></span>
+          <div class="w-3 shrink-0"></div>
+          <span class="px-gutter py-1 rounded-full border border-dashed border-outline/60 font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">15 min free</span>
+        </div>
+
+        <!-- 10:30 to 10:55 am: Creative block -->
+        <div class="stagger-3 flex items-center gap-gutter">
+          <span class="w-[52px] shrink-0 font-label text-label-md text-on-surface-muted tabular-nums text-right" data-design-text-token="label-md">10:30 am</span>
+          <div class="w-3 h-3 rounded-full bg-creative border-2 border-neutral shrink-0 z-10" aria-hidden="true"></div>
+          <article class="flex-1 min-w-0 rounded-lg bg-creative-tint p-md flex items-center justify-between gap-gutter">
+            <div class="flex-1 min-w-0 flex flex-col gap-sm">
+              <span class="font-body text-body-sm text-creative-deep tabular-nums" data-design-text-token="body-sm">10:30 to 10:55 am</span>
+              <h2 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Storyboard demo video</h2>
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="h-chip-height px-3 rounded-full bg-surface text-on-surface-muted inline-flex items-center">
+                  <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">25 min</span>
+                </span>
+              </div>
+            </div>
+            <button type="button" aria-label="Swap Storyboard demo video" class="w-10 h-10 rounded-full bg-surface text-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">swap_horiz</span>
+            </button>
+          </article>
+        </div>
+
+        <!-- 11:30 am to 12:00 pm: Study block -->
+        <div class="stagger-4 flex items-center gap-gutter">
+          <span class="w-[52px] shrink-0 font-label text-label-md text-on-surface-muted tabular-nums text-right" data-design-text-token="label-md">11:30 am</span>
+          <div class="w-3 h-3 rounded-full bg-study border-2 border-neutral shrink-0 z-10" aria-hidden="true"></div>
+          <article class="flex-1 min-w-0 rounded-lg bg-study-tint p-md flex items-center justify-between gap-gutter">
+            <div class="flex-1 min-w-0 flex flex-col gap-sm">
+              <span class="font-body text-body-sm text-study-deep tabular-nums" data-design-text-token="body-sm">11:30 am to 12:00 pm</span>
+              <h2 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Outline ethics essay</h2>
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="h-chip-height px-3 rounded-full bg-surface text-on-surface-muted inline-flex items-center">
+                  <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">30 min</span>
+                </span>
+              </div>
+            </div>
+            <button type="button" aria-label="Swap Outline ethics essay" class="w-10 h-10 rounded-full bg-surface text-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">swap_horiz</span>
+            </button>
+          </article>
+        </div>
+
+        <!-- 1:00 pm: Habit pill Read 20 pages -->
+        <div class="stagger-5 flex items-center gap-gutter">
+          <span class="w-[52px] shrink-0 font-label text-label-md text-on-surface-muted tabular-nums text-right" data-design-text-token="label-md">1:00 pm</span>
+          <div class="w-3 h-3 rounded-full bg-study border-2 border-neutral shrink-0 z-10" aria-hidden="true"></div>
+          <div class="flex-1 min-w-0 rounded-full bg-study-tint px-md py-sm flex items-center justify-between gap-sm">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Read 20 pages</span>
+            <button type="button" aria-label="Swap Read 20 pages" class="w-10 h-10 rounded-full bg-surface/80 text-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">swap_horiz</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Flagged item: Sun-tint card with dashed 1.5 px outline -->
+        <div class="stagger-6 flex items-center gap-gutter pt-1">
+          <span class="w-[52px] shrink-0 font-label text-label-md text-tertiary-deep text-right" data-design-text-token="label-md">Unplaced</span>
+          <div class="w-3 h-3 rounded-full bg-tertiary border-2 border-neutral shrink-0 z-10" aria-hidden="true"></div>
+          <article class="flex-1 min-w-0 rounded-lg bg-tertiary-tint border-[1.5px] border-dashed border-outline p-md flex items-center justify-between gap-gutter">
+            <div class="flex-1 min-w-0 flex flex-col gap-sm">
+              <h2 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Email Mr. Okoye about logo revisions</h2>
+              <div class="flex flex-wrap items-center gap-sm">
+                <!-- COMPONENT: chip-flag -->
+                <span data-component-id="chip-flag" data-component-type="chip" data-component-variant="flag" class="h-chip-height px-3 rounded-full bg-surface text-tertiary-deep inline-flex items-center">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Needs a time</span>
+                </span>
+              </div>
+            </div>
+            <button type="button" aria-label="Assign time for Email Mr. Okoye" class="w-10 h-10 rounded-full bg-surface text-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">swap_horiz</span>
+            </button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Dual Footer on Mist with 1 px hairline -->
+    <footer class="fixed bottom-0 inset-x-0 max-w-[412px] mx-auto bg-neutral border-t border-hairline px-margin pt-gutter pb-3 flex flex-col gap-sm z-30">
+      <p class="text-center font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">You can change any block after applying.</p>
+      <div class="grid grid-cols-2 gap-gutter">
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-button-height px-md rounded-full bg-surface-muted hover:bg-hairline active:scale-[0.97] text-on-surface inline-flex items-center justify-center transition-transform duration-press">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Edit plan</span>
+        </button>
+
+        <!-- COMPONENT: button-primary -->
+        <button id="apply-plan-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-button-height px-md rounded-full bg-primary hover:bg-primary-pressed active:scale-[0.97] text-on-primary inline-flex items-center justify-center gap-sm transition-transform duration-press">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Apply plan</span>
+        </button>
+      </div>
+      <span class="w-[108px] h-1 rounded-full bg-on-surface/20 mx-auto" aria-hidden="true"></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const sourceBtn = document.getElementById('ai-source-btn');
+      const sourceLabel = document.getElementById('ai-source-label');
+      let expanded = false;
+      sourceBtn.addEventListener('click', () => {
+        expanded = !expanded;
+        sourceLabel.textContent = expanded ? 'Processed on device with Gemini Nano' : 'On device';
+      });
+    })();
+  </script>
+
+
+</body></html>

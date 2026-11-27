@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3.3 Focus Setup — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes sheetSlideUp {
+      from { transform: translateY(32px); opacity: 0.92; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .anim-sheet { animation: sheetSlideUp 320ms cubic-bezier(0.2, 0, 0, 1) both; }
+  </style>
+</head>
+<body class="bg-neutral text-on-surface font-body antialiased">
+  <!-- MOTION: The sheet slides up; presets press to 0.97; Start focus hands off to 3.4 as the page darkens to Midnight over 320 ms. -->
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-neutral flex flex-col justify-between relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Dimmed Today background silhouette -->
+    <div class="px-margin pt-4 flex flex-col gap-lg pointer-events-none select-none" aria-hidden="true">
+      <div class="flex items-center justify-between pt-2">
+        <div class="flex flex-col gap-2">
+          <div class="w-24 h-3 rounded-full bg-hairline"></div>
+          <div class="w-48 h-7 rounded-full bg-hairline"></div>
+        </div>
+        <div class="w-11 h-11 rounded-full bg-tertiary-tint"></div>
+      </div>
+
+      <div class="rounded-xl bg-primary p-5 min-h-[140px] flex flex-col justify-between">
+        <div class="w-44 h-5 rounded-full bg-dark-glass"></div>
+        <div class="w-36 h-12 rounded-full bg-tertiary"></div>
+      </div>
+    </div>
+
+    <!-- Midnight 40% scrim -->
+    <div class="absolute inset-0 bg-scrim z-10" aria-hidden="true"></div>
+
+    <!-- Bottom Sheet -->
+    <section role="dialog" aria-modal="true" aria-labelledby="focus-setup-title" class="anim-sheet relative z-20 mt-auto rounded-t-sheet bg-surface text-on-surface px-lg pt-gutter pb-3 shadow-[0_-8px_24px_rgba(27,24,56,0.12)] flex flex-col gap-md">
+      <!-- 4 x 36 px grabber -->
+      <div class="w-9 h-1 rounded-full bg-hairline mx-auto" aria-hidden="true"></div>
+
+      <!-- 72 px Sun-tint circle holding a Focus Ring icon + Title -->
+      <header class="flex flex-col items-start gap-sm pt-1">
+        <div class="w-[72px] h-[72px] rounded-full bg-tertiary-tint text-tertiary-deep flex items-center justify-center">
+          <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M 21.5 4.8 A 14 14 0 1 1 14.5 4.8" stroke="#6A4700" stroke-width="4" stroke-linecap="round"></path>
+            <circle cx="18" cy="18" r="2.5" fill="#6A4700"></circle>
+          </svg>
+        </div>
+        <h1 id="focus-setup-title" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Start focus</h1>
+      </header>
+
+      <!-- Selected task card on Work tint -->
+      <div class="rounded-lg bg-work-tint p-md flex items-center justify-between gap-gutter">
+        <div class="flex flex-col gap-sm min-w-0">
+          <h2 class="font-label text-label-lg text-on-surface text-balance" data-design-text-token="label-lg">Draft brand guidelines intro</h2>
+          <span class="h-chip-height px-3 rounded-full bg-surface text-work-deep inline-flex items-center gap-2 w-fit">
+            <span class="w-2 h-2 rounded-full bg-work shrink-0"></span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Work</span>
+          </span>
+        </div>
+        <button type="button" class="min-h-touch-target px-3 rounded-full text-secondary hover:bg-surface/60 inline-flex items-center justify-center shrink-0">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Change</span>
+        </button>
+      </div>
+
+      <!-- Duration Presets -->
+      <div class="flex flex-col gap-sm">
+        <span class="font-label text-body-md font-bold text-on-surface-muted" data-design-text-token="body-md">Length</span>
+        <div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Session length presets">
+          <button type="button" data-minutes="15" class="preset-card min-h-[88px] rounded-lg bg-surface-muted text-on-surface p-2 flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform duration-press">
+            <span class="font-headline text-headline-sm tabular-nums" data-design-text-token="headline-sm">15 min</span>
+          </button>
+
+          <button type="button" data-minutes="25" aria-checked="true" class="preset-card min-h-[88px] rounded-lg bg-primary text-on-primary p-2 flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform duration-press">
+            <span class="font-headline text-headline-sm tabular-nums" data-design-text-token="headline-sm">25 min</span>
+            <span class="px-2 py-1 rounded-full bg-tertiary text-on-tertiary font-label text-label-sm" data-design-text-token="label-sm">Suggested</span>
+          </button>
+
+          <button type="button" data-minutes="45" class="preset-card min-h-[88px] rounded-lg bg-surface-muted text-on-surface p-2 flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform duration-press">
+            <span class="font-headline text-headline-sm tabular-nums" data-design-text-token="headline-sm">45 min</span>
+          </button>
+
+          <button type="button" data-minutes="60" class="preset-card min-h-[88px] rounded-lg bg-surface-muted text-on-surface p-2 flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform duration-press">
+            <span class="font-headline text-headline-sm tabular-nums" data-design-text-token="headline-sm">60 min</span>
+          </button>
+        </div>
+
+        <!-- Custom stepper row -->
+        <div class="flex items-center justify-between pt-1 px-4">
+          <button id="step-minus" type="button" aria-label="Decrease 5 minutes" class="w-touch-target h-touch-target rounded-full bg-surface-muted text-on-surface hover:bg-hairline active:scale-[0.97] inline-flex items-center justify-center transition-transform duration-press">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">remove</span>
+          </button>
+          <span id="duration-display" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">25 min</span>
+          <button id="step-plus" type="button" aria-label="Increase 5 minutes" class="w-touch-target h-touch-target rounded-full bg-surface-muted text-on-surface hover:bg-hairline active:scale-[0.97] inline-flex items-center justify-center transition-transform duration-press">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Break after toggle row -->
+      <div class="rounded-md bg-neutral p-md flex items-center justify-between gap-gutter">
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Break after</span>
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">5 min break when the session ends</span>
+        </div>
+        <button id="break-toggle" type="button" role="switch" aria-checked="true" aria-label="Break after session" class="w-[52px] h-[32px] rounded-full bg-secondary p-1 flex items-center justify-end transition-colors duration-state-change shrink-0">
+          <span class="w-6 h-6 rounded-full bg-surface block"></span>
+        </button>
+      </div>
+
+      <!-- Dual footer -->
+      <footer class="pt-1 flex flex-col gap-sm">
+        <div class="grid grid-cols-2 gap-gutter">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-button-height px-md rounded-full bg-surface-muted hover:bg-hairline active:scale-[0.97] text-on-surface inline-flex items-center justify-center transition-transform duration-press">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Cancel</span>
+          </button>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-button-height px-md rounded-full bg-primary hover:bg-primary-pressed active:scale-[0.97] text-on-primary inline-flex items-center justify-center gap-sm transition-transform duration-press">
+            <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Start focus</span>
+          </button>
+        </div>
+        <span class="w-[108px] h-1 rounded-full bg-on-surface/20 mx-auto" aria-hidden="true"></span>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      let minutes = 25;
+      const presets = document.querySelectorAll('.preset-card');
+      const display = document.getElementById('duration-display');
+      const minusBtn = document.getElementById('step-minus');
+      const plusBtn = document.getElementById('step-plus');
+      const breakToggle = document.getElementById('break-toggle');
+
+      function renderDuration() {
+        display.textContent = minutes + ' min';
+        presets.forEach((card) => {
+          const val = Number(card.dataset.minutes);
+          const active = val === minutes;
+          card.setAttribute('aria-checked', String(active));
+          if (active) {
+            card.classList.remove('bg-surface-muted', 'text-on-surface');
+            card.classList.add('bg-primary', 'text-on-primary');
+          } else {
+            card.classList.add('bg-surface-muted', 'text-on-surface');
+            card.classList.remove('bg-primary', 'text-on-primary');
+          }
+        });
+      }
+
+      presets.forEach((card) => {
+        card.addEventListener('click', () => {
+          minutes = Number(card.dataset.minutes);
+          renderDuration();
+        });
+      });
+
+      minusBtn.addEventListener('click', () => {
+        minutes = Math.max(5, minutes - 5);
+        renderDuration();
+      });
+
+      plusBtn.addEventListener('click', () => {
+        minutes = Math.min(120, minutes + 5);
+        renderDuration();
+      });
+
+      breakToggle.addEventListener('click', () => {
+        const isOn = breakToggle.getAttribute('aria-checked') === 'true';
+        breakToggle.setAttribute('aria-checked', String(!isOn));
+        if (!isOn) {
+          breakToggle.classList.add('bg-secondary', 'justify-end');
+          breakToggle.classList.remove('bg-outline', 'justify-start');
+        } else {
+          breakToggle.classList.remove('bg-secondary', 'justify-end');
+          breakToggle.classList.add('bg-outline', 'justify-start');
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

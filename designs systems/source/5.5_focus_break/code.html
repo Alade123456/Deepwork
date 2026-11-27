@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.5 Focus Break — Deep Work</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1838',
+        'primary-pressed': '#2D2A55',
+        'on-primary': '#FFFFFF',
+        'secondary': '#4A3DF0',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#FFC53D',
+        'on-tertiary': '#1B1838',
+        'neutral': '#F4F3F9',
+        'surface': '#FFFFFF',
+        'surface-muted': '#ECEAF4',
+        'on-surface': '#1B1838',
+        'on-surface-muted': '#55526F',
+        'on-surface-subtle': '#6A6784',
+        'on-dark-muted': '#B6B5BF',
+        'dark-glass': '#2B2850',
+        'focus-canvas': '#120F2B',
+        'outline': '#8A87A2',
+        'hairline': '#DEDBEA',
+        'scrim': '#1B183866',
+        'secondary-tint': '#E6E3FF',
+        'secondary-deep': '#2A2290',
+        'tertiary-tint': '#FFF0BF',
+        'tertiary-deep': '#6A4700',
+        'tertiary-strong': '#A86C00',
+        'work': '#2B80E0',
+        'work-tint': '#D8EAFE',
+        'work-deep': '#0F4C8A',
+        'study': '#549410',
+        'study-tint': '#E3F3C4',
+        'study-deep': '#3C6410',
+        'creative': '#DC2F86',
+        'creative-tint': '#FFD9EA',
+        'creative-deep': '#9A1B5A',
+        'personal': '#DC6420',
+        'personal-tint': '#FFDFC9',
+        'personal-deep': '#8E3B0B',
+        'success': '#0F7A55',
+        'success-tint': '#D6F2E6',
+        'success-deep': '#0C5B3C',
+        'error': '#C42F42',
+        'error-tint': '#FFE0E3',
+        'error-deep': '#9B1C2C',
+        'aurora-1': '#3B2FD0',
+        'aurora-2': '#8A5CF6',
+        'aurora-3': '#FF6FAE',
+        'aurora-4': '#FF9A5C',
+        'google-button': '#131314',
+        'google-button-text': '#E3E3E3',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'sheet': '40px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'margin': '20px',
+        'gutter': '12px',
+        'section-gap': '28px',
+        'touch-target': '48px',
+        'button-height': '56px',
+        'nav-height': '64px',
+        'chip-height': '28px',
+        'row-min-height': '72px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'numeral': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-timer': ['80px', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-xl': ['36px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'numeral-lg': ['32px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '1.45', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '1.1', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '1.1', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'list-stagger': '240ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'shared-element': '420ms',
+        'ring-progress': '500ms',
+        'celebrate': '600ms',
+        'ai-thinking': '1600ms',
+        'breathe': '6000ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'list-stagger': '40ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'shared-element': '0ms',
+        'ring-progress': '0ms',
+        'celebrate': '0ms',
+        'ai-thinking': '0ms',
+        'breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'list-stagger': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'shared-element': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.2, 0, 0, 1)',
+        'celebrate': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ai-thinking': 'linear',
+        'breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .orb-breathing { animation: orbBreathe 6000ms ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-focus-canvas text-on-primary font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[412px] mx-auto bg-focus-canvas flex flex-col justify-between relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android transparent status bar (light icons) -->
+    <header class="w-full px-margin pt-4 pb-2 flex items-center justify-between text-on-primary" aria-hidden="true">
+      <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">10:04</span>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-rounded text-[16px]">signal_cellular_alt</span>
+        <span class="material-symbols-rounded text-[16px]">wifi</span>
+        <span class="material-symbols-rounded text-[18px]">battery_full</span>
+      </div>
+    </header>
+
+    <main class="flex-1 px-margin flex flex-col items-center justify-between py-md">
+      <!-- Top bar -->
+      <div class="w-full flex flex-col items-center gap-gutter">
+        <div class="w-full flex items-center justify-start">
+          <button type="button" aria-label="Minimize focus timer" class="w-touch-target h-touch-target rounded-full bg-dark-glass text-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-rounded text-[24px]" aria-hidden="true">keyboard_arrow_down</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center gap-sm text-center">
+          <h1 class="font-headline text-headline-md text-on-primary" data-design-text-token="headline-md">Draft brand guidelines intro</h1>
+          <span class="h-chip-height px-3 rounded-full bg-dark-glass text-on-dark-muted inline-flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-work shrink-0"></span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Work</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Center: 300 px Ultramarine-tinted Focus Ring dial + expanded 242 px Ultramarine orb -->
+      <div class="relative w-[300px] h-[300px] flex items-center justify-center my-md">
+        <div class="absolute w-[260px] h-[260px] rounded-full bg-secondary/30 blur-2xl pointer-events-none" aria-hidden="true"></div>
+
+        <svg id="break-dial" class="w-[300px] h-[300px]" viewBox="0 0 300 300" fill="none" aria-hidden="true"></svg>
+
+        <div class="orb-breathing absolute w-[240px] h-[240px] rounded-full flex flex-col items-center justify-center text-center" style="background: radial-gradient(circle at 30% 25%, #4A3DF0 0%, #3B2FD0 72%, #2B2850 100%);">
+          <span class="font-headline text-headline-md text-on-primary mb-1" data-design-text-token="headline-md">Break</span>
+          <div class="font-display text-display-timer text-on-primary tabular-nums select-none" data-design-text-token="display-timer">4:12</div>
+        </div>
+      </div>
+
+      <p class="font-body text-body-md text-on-dark-muted tabular-nums" data-design-text-token="body-md">Back to focus in 4 min</p>
+
+      <!-- Break controls: Skip break + Resume focus -->
+      <div class="w-full grid grid-cols-2 gap-gutter pt-md pb-2">
+        <button type="button" class="h-button-height px-md rounded-full bg-dark-glass text-on-primary active:scale-[0.97] inline-flex items-center justify-center transition-transform duration-press">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Skip break</span>
+        </button>
+
+        <button type="button" class="h-button-height px-md rounded-full bg-tertiary text-on-tertiary active:scale-[0.97] inline-flex items-center justify-center gap-2 transition-transform duration-press">
+          <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Resume focus</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Android gesture bar -->
+    <footer class="w-full pb-3 pt-1 flex justify-center" aria-hidden="true">
+      <span class="w-[108px] h-1 rounded-full bg-on-primary/30"></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const svg = document.getElementById('break-dial');
+      const ns = 'http://www.w3.org/2000/svg';
+      const totalTicks = 60;
+      const elapsedTicks = 12;
+      const cx = 150;
+      const cy = 150;
+      const outerR = 144;
+
+      for (let i = 0; i < totalTicks; i++) {
+        const angle = (i * 6 - 90) * (Math.PI / 180);
+        const isElapsed = i < elapsedTicks;
+        const innerR = isElapsed ? outerR - 16 : outerR - 12;
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', (cx + innerR * Math.cos(angle)).toFixed(2));
+        line.setAttribute('y1', (cy + innerR * Math.sin(angle)).toFixed(2));
+        line.setAttribute('x2', (cx + outerR * Math.cos(angle)).toFixed(2));
+        line.setAttribute('y2', (cy + outerR * Math.sin(angle)).toFixed(2));
+        line.setAttribute('stroke', isElapsed ? '#4A3DF0' : 'rgba(230, 227, 255, 0.35)');
+        line.setAttribute('stroke-width', isElapsed ? '4' : '3');
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+      }
+    })();
+  </script>
+
+
+</body></html>

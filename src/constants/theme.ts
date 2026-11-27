@@ -3,8 +3,6 @@
  * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
  */
 
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
 export const Colors = {
@@ -26,30 +24,37 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export const Fonts = {
+  sansRegular: 'PlusJakartaSans-Regular',
+  sansMedium: 'PlusJakartaSans-Medium',
+  sansBold: 'PlusJakartaSans-Bold',
+  sansExtraBold: 'PlusJakartaSans-ExtraBold',
+  monoRegular: 'SpaceMono-Regular',
+  monoBold: 'SpaceMono-Bold',
+} as const;
+
+export const FontAssets = {
+  [Fonts.sansRegular]: require('@/assets/fonts/plus-jakarta-sans/PlusJakartaSans-Regular.ttf'),
+  [Fonts.sansMedium]: require('@/assets/fonts/plus-jakarta-sans/PlusJakartaSans-Medium.ttf'),
+  [Fonts.sansBold]: require('@/assets/fonts/plus-jakarta-sans/PlusJakartaSans-Bold.ttf'),
+  [Fonts.sansExtraBold]: require('@/assets/fonts/plus-jakarta-sans/PlusJakartaSans-ExtraBold.ttf'),
+  [Fonts.monoRegular]: require('@/assets/fonts/space-mono/SpaceMono-Regular.ttf'),
+  [Fonts.monoBold]: require('@/assets/fonts/space-mono/SpaceMono-Bold.ttf'),
+};
+
+export const Typography = {
+  default: { fontFamily: Fonts.sansMedium, fontSize: 16, lineHeight: 24 },
+  small: { fontFamily: Fonts.sansMedium, fontSize: 14, lineHeight: 20 },
+  smallBold: { fontFamily: Fonts.sansBold, fontSize: 14, lineHeight: 20 },
+  title: { fontFamily: Fonts.sansExtraBold, fontSize: 48, lineHeight: 52 },
+  subtitle: { fontFamily: Fonts.sansBold, fontSize: 32, lineHeight: 44 },
+  link: { fontFamily: Fonts.sansRegular, fontSize: 14, lineHeight: 30 },
+  linkPrimary: { fontFamily: Fonts.sansRegular, fontSize: 14, lineHeight: 30, color: '#3c87f7' },
+  code: { fontFamily: Fonts.monoRegular, fontSize: 12 },
+  metadata: { fontFamily: Fonts.monoRegular, fontSize: 13, lineHeight: 18 },
+  numeral: { fontFamily: Fonts.monoBold, fontSize: 32, lineHeight: 36 },
+  timer: { fontFamily: Fonts.monoBold, fontSize: 72, lineHeight: 80, letterSpacing: -2.16 },
+} as const;
 
 export const Spacing = {
   half: 2,
