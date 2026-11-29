@@ -12,15 +12,15 @@ const files = [
   'app.config.js', 'app.json', 'eslint.config.js', 'google-services.example.json',
   'metro.config.js', 'nativewind-env.d.ts', 'package.json', 'package-lock.json',
   'postcss.config.mjs', 'tsconfig.json',
-  'scripts/reset-project.js', 'scripts/prepare-submission-source.cjs',
+  'scripts/reset-project.js', 'scripts/prepare-submission-source.cjs', 'scripts/build-icons.cjs',
   'modules/deep-work-ai/expo-module.config.json',
   'modules/deep-work-ai/android/build.gradle',
-  'assets/images/focus-orb.svg', 'assets/images/focus-ring.png', 'assets/images/google-g.svg',
+  'assets/images/focus-orb.svg', 'assets/images/focus-ring.png',
   'assets/images/splash-illustration.png', 'assets/images/today-hero-art.svg',
   'assets/images/today-progress-rings.svg',
 ];
 const sourceDirectories = [
-  '.agents/rules', 'assets/fonts', 'docs', 'plugins', 'src', 'tests',
+  '.agents/rules', 'assets/fonts', 'assets/icons', 'docs', 'plugins', 'src', 'tests',
   'modules/deep-work-ai/android/src',
 ];
 const unusedStarter = new Set([

@@ -1,9 +1,8 @@
 import { isLoaded } from 'expo-font';
-import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { images } from '@/constants/images';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Fonts, Spacing, TodayColors } from '@/constants/theme';
+import { Icon } from '@/icons/Icon';
 
 export function PreviewGoogleButton({ onPress }: { onPress?: () => void }) {
   return (
@@ -14,7 +13,9 @@ export function PreviewGoogleButton({ onPress }: { onPress?: () => void }) {
       disabled={!onPress}
       onPress={onPress}
       style={styles.button}>
-      <Image accessible={false} source={images.googleMark} style={styles.mark} />
+      <View style={styles.mark}>
+        <Icon name="google-g" size={20} />
+      </View>
       <Text style={[styles.label, isLoaded(Fonts.sansBold) && styles.labelFont]}>
         Continue with Google
       </Text>
@@ -34,7 +35,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: '#131314',
   },
-  mark: { width: 20, height: 20 },
+  mark: { width: 28, height: 28, borderRadius: 14, backgroundColor: TodayColors.surface, alignItems: 'center', justifyContent: 'center' },
   label: {
     flexShrink: 1,
     color: '#E3E3E3',

@@ -60,7 +60,7 @@ export function TodayScreen() {
           <Copy kind="title" header>{firstName ? 'Hello, ' + firstName : 'Today'}</Copy>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Open settings" style={styles.avatar} onPress={() => router.push('/settings')}>
-          <Copy kind="label">{firstName?.[0]?.toUpperCase() ?? <Icon name="person" size={18} />}</Copy>
+          {firstName ? <Copy kind="label">{firstName[0].toUpperCase()}</Copy> : <Icon name="settings" />}
         </Pressable>
       </Enter>
       {storageError && <Notice title="Workspace storage is unavailable" danger><Copy>Changes may be lost when you close the app.</Copy></Notice>}
@@ -70,20 +70,20 @@ export function TodayScreen() {
           <>
             <Copy kind="caption" color={C.sun}>Focus session</Copy>
             <Copy kind="heading" color={C.surface} style={styles.heroCopy}>{state.session.target.title}</Copy>
-            <Action icon="play_arrow" label="Resume focus session" mode="sun" style={styles.heroAction} onPress={() => router.push('/focus/session')} />
+            <Action icon="play-arrow" filled label="Resume focus session" mode="sun" style={styles.heroAction} onPress={() => router.push('/focus/session')} />
           </>
         ) : next ? (
           <>
             <Copy kind="caption" color={C.sun}>Next up</Copy>
             <Copy kind="mono" color={C.mutedOnDark}>{blockTime(next.startMinute)}, {next.minutes} min</Copy>
             <Copy kind="heading" color={C.surface} style={styles.heroCopy}>{next.task.title}</Copy>
-            <Action icon="play_arrow" label="Start focus" mode="sun" style={styles.heroAction} onPress={() => startFocus(next.taskId)} />
+            <Action icon="play-arrow" filled label="Start focus" mode="sun" style={styles.heroAction} onPress={() => startFocus(next.taskId)} />
           </>
         ) : (
           <>
             <Copy kind="heading" color={C.surface} style={styles.heroCopy}>{plan ? 'Today is planned' : 'Plan your day'}</Copy>
             <Copy color={C.mutedOnDark} style={styles.heroCopy}>Build a schedule from your tasks. You can review it before applying.</Copy>
-            <Action icon="auto_awesome" label={plan ? 'Review plan' : 'Plan my day'} mode="sun" style={styles.heroAction}
+            <Action icon="sparkle" label={plan ? 'Review plan' : 'Plan my day'} mode="sun" style={styles.heroAction}
               onPress={() => plan || state.aiMode ? router.push('/plan') : router.push({ pathname: '/ai-privacy', params: { origin: 'plan' } })} />
             {!plan && <Action label="Plan manually" mode="dark-secondary" style={styles.heroAction}
               onPress={() => router.push({ pathname: '/plan', params: { manual: '1' } })} />}
@@ -134,12 +134,12 @@ export function TodayScreen() {
 
       <Enter index={4} style={s.row}>
         <Pressable accessibilityRole="button" accessibilityLabel="Brain dump" style={[s.card, s.flex, styles.shortcut, { backgroundColor: C.violetTint }]} onPress={() => router.push('/brain-dump')}>
-          <Icon name="edit_note" color={C.violetInk} />
+          <Icon name="edit-note" color={C.violetInk} />
           <Copy kind="label">Brain dump</Copy>
           <Copy kind="caption" color={C.violetInk}>Turn rough notes into tasks</Copy>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Reflect" style={[s.card, s.flex, styles.shortcut, { backgroundColor: C.sunTint }]} onPress={() => router.push('/reflection')}>
-          <Icon name="dark_mode" color={C.sunInk} />
+          <Icon name="bedtime" color={C.sunInk} />
           <Copy kind="label">Reflect</Copy>
           <Copy kind="caption" color={C.sunInk}>One minute, optional</Copy>
         </Pressable>
@@ -262,7 +262,7 @@ export function PlanScreen() {
             </Enter>;
           })}
           {!editing && !rows.some((row) => row.selected) && <Action label="Choose blocks manually" mode="secondary" onPress={() => setEditing(true)} />}
-          {tasks.some((task) => !task.done) && <Action label="Suggest a plan with AI" mode="text" onPress={generate} />}
+          {tasks.some((task) => !task.done) && <Action label="Suggest a plan with AI" icon="sparkle" mode="text" onPress={generate} />}
         </>}
       </>}
       <CloudInputReview input={reviewInput} onDecide={finishReview} />
@@ -281,7 +281,7 @@ export function ReflectionScreen() {
 
   return (
     <Sheet onClose={close}>
-      <Tile icon="dark_mode" tint={C.sunTint} color={C.sunInk} size={52} />
+      <Tile icon="bedtime" tint={C.sunTint} color={C.sunInk} size={52} />
       <View style={s.tight}>
         <Copy kind="title" header>How did today go?</Copy>
         <Copy color={C.mutedInk}>A minute is enough. Skip it any time.</Copy>

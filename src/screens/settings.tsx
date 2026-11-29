@@ -19,7 +19,7 @@ function Row({ icon, title, value, children, onPress, danger }: {
       <Copy style={s.flex} color={danger ? '#851C3B' : C.ink}>{title}</Copy>
       {value && <Copy color={C.mutedInk} kind="caption">{value}</Copy>}
       {children}
-      {onPress && <Icon name="chevron_right" color={C.mutedInk} size={18} />}
+      {onPress && <Icon name="chevron-right" color={C.mutedInk} size={18} />}
     </>
   );
   return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.line}>{content}</Pressable>
@@ -99,8 +99,8 @@ export function SettingsScreen() {
           <Copy kind="caption" color={C.mutedInk}>Choose whether cloud fallback is allowed for AI requests.</Copy>
         </View>
         <View style={styles.group}>
-          <Row icon="automation" title="AI diagnostics" value={status ? statusLabels[status.status] : 'Check status'} onPress={() => router.push('/ai-diagnostics')} />
-          <Row icon="smartphone" title="Model" value={status?.modelName ?? 'Check diagnostics'} />
+          <Row icon="memory" title="AI diagnostics" value={status ? statusLabels[status.status] : 'Check status'} onPress={() => router.push('/ai-diagnostics')} />
+          <Row icon="mobile" title="Model" value={status?.modelName ?? 'Check diagnostics'} />
           <Row icon="wifi" title="Connection" value={status ? (status.online ? 'Online' : 'Offline') : 'Unknown'} />
           <Row icon="shield" title="Privacy mode" value={state.aiMode === null ? 'Choose a mode' : device ? 'Device only' : 'Hybrid'} onPress={() => privacy()} />
         </View>
@@ -111,7 +111,7 @@ export function SettingsScreen() {
           <Row icon="cloud" title="Cloud sync" value="Unavailable in this release">
             <Toggle label="Cloud sync" value={false} onChange={() => {}} disabled />
           </Row>
-          <Row icon="calendar_month" title="Google Calendar" value="Unavailable in this release" />
+          <Row icon="calendar-month" title="Google Calendar" value="Unavailable in this release" />
         </View>
       </Section>
 
@@ -237,7 +237,7 @@ export function AiPrivacyScreen() {
   return (
     <Sheet onClose={() => goBack(origin === 'coach' ? '/goals' : '/today')}>
       <View style={styles.diagram}>
-        <Tile icon="smartphone" tint={C.sunTint} color={C.ink} size={60} />
+        <Tile icon="mobile" tint={C.sunTint} color={C.ink} size={60} />
         <Enter index={2} style={styles.dashed} />
         <Tile icon="cloud" tint={C.violetTint} color={C.violetInk} size={56} />
       </View>
@@ -246,12 +246,12 @@ export function AiPrivacyScreen() {
         <Copy color={C.mutedInk}>Choose how Deep Work handles AI requests. Manual tools work in either mode.</Copy>
       </View>
       <View style={s.stack}>
-        <PrivacyDetail icon="smartphone" title="On device first" caption="Device only keeps the submitted content on this phone." />
+        <PrivacyDetail icon="mobile" title="On device first" caption="Device only keeps the submitted content on this phone." />
         <PrivacyDetail icon="cloud" title="Review before cloud fallback" caption="Hybrid asks you to review and approve the data Gemini may receive for each request." />
         <PrivacyDetail icon="check" title="You approve changes" caption="Suggestions stay in review until you approve." />
       </View>
       <View style={s.row}>
-        <View style={[s.inset, s.flex]}><Chip label="On device" icon="smartphone" tint={C.surface} /><Copy kind="caption">Processed on the phone</Copy></View>
+        <View style={[s.inset, s.flex]}><Chip label="On device" icon="mobile" tint={C.surface} /><Copy kind="caption">Processed on the phone</Copy></View>
         <View style={[s.inset, s.flex]}><Chip label="Cloud" icon="cloud" tint={C.violetTint} /><Copy kind="caption">Handled in the cloud</Copy></View>
       </View>
       <View style={s.tight}>

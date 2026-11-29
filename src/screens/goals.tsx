@@ -67,19 +67,19 @@ export function AddGoalScreen() {
 
   return (
     <Sheet onClose={() => goBack('/goals')}>
-      <Tile icon="track_changes" size={52} />
+      <Tile icon="track-changes" size={52} />
       <View style={s.tight}>
         <Copy kind="title" header>New goal</Copy>
         <Copy color={C.mutedInk}>Start with an idea. We’ll turn it into something you can measure.</Copy>
       </View>
       <Pressable accessibilityRole="button" aria-label="Guide me with AI" onPress={guide} style={[s.card, s.row, styles.guided]}>
-        <Tile icon="auto_awesome" tint={C.violet} color={C.surface} />
+        <Tile icon="sparkle" tint={C.violet} color={C.surface} />
         <View style={[s.flex, s.tight]}>
           <Copy kind="label">Guide me with AI</Copy>
           <Chip label="Recommended" tint={C.sunTint} color={C.sunInk} />
           <Copy kind="caption">Answer four short questions and review an editable goal proposal.</Copy>
         </View>
-        <Icon name="chevron_right" />
+        <Icon name="chevron-right" />
       </Pressable>
       <Pressable accessibilityRole="button" aria-label="I'll write it myself" onPress={() => {
         setState((current) => ({ ...current, reviewDraft: null }));
@@ -90,7 +90,7 @@ export function AddGoalScreen() {
           <Copy kind="label">I’ll write it myself</Copy>
           <Copy kind="caption">Set the outcome, measure and deadline yourself.</Copy>
         </View>
-        <Icon name="chevron_right" />
+        <Icon name="chevron-right" />
       </Pressable>
       {state.reviewDraft && <Action label="Resume goal review" mode="text"
         onPress={() => router.replace({ pathname: '/goal/review', params: { mode: state.reviewDraft?.source ? 'guided' : 'manual' } })} />}
@@ -150,7 +150,7 @@ export function GoalCoachScreen() {
       </>
     }>
       <View style={s.row}>
-        <IconButton label="Go back" icon="arrow_back" onPress={() => step > 0 ? setStep(step - 1) : goBack('/goals')} />
+        <IconButton label="Go back" icon="arrow-back" onPress={() => step > 0 ? setStep(step - 1) : goBack('/goals')} />
         <View style={[s.flex, s.tight]}>
           <View style={styles.stepRail}>
             {coachQuestions.map((item, index) => <View key={item.title} style={[styles.stepBar, index <= step && { backgroundColor: C.violet }]} />)}
@@ -158,7 +158,7 @@ export function GoalCoachScreen() {
           <Copy kind="caption" color={C.mutedInk}>Question {step + 1} of {coachQuestions.length}</Copy>
         </View>
       </View>
-      {!!step && !!state.answers[0] && <Chip label={`Outcome: ${state.answers[0]}`} icon="check_circle" tint={C.surface} />}
+      {!!step && !!state.answers[0] && <Chip label={`Outcome: ${state.answers[0]}`} icon="check-circle" filled tint={C.surface} />}
       <Enter key={step} style={s.stack}>
         <Copy kind="title" header>{question.title}</Copy>
         <Copy color={C.mutedInk}>{question.hint}</Copy>
@@ -168,7 +168,7 @@ export function GoalCoachScreen() {
           <SourceChip source={suggestions.source} />
           {suggestions.answers.map((suggestion) => <Choice key={suggestion} label={suggestion} selected={answer === suggestion} onPress={() => { if (!busy) write(suggestion); }} />)}
         </View>}
-        <Action label="Suggest answers" mode="text" disabled={busy} onPress={() => {
+        <Action label="Suggest answers" icon="sparkle" mode="text" disabled={busy} onPress={() => {
           void run((review) => aiService.coachSuggestions(question.title, state.answers.slice(0, step), state.aiMode, review),
             ({ data, source }) => setSuggestions({ step, answers: [...new Set(data)], source }));
         }} />
@@ -360,12 +360,12 @@ export function GoalDetailScreen() {
   }
 
   return (
-    <Page contentStyle={styles.detailContent} footer={<Action icon="play_arrow" label="Start focus" onPress={focus} />}>
+    <Page contentStyle={styles.detailContent} footer={<Action icon="play-arrow" filled label="Start focus" onPress={focus} />}>
       <View style={s.row}>
-        <IconButton icon="arrow_back" label="Go back" onPress={() => goBack('/goals')} />
+        <IconButton icon="arrow-back" label="Go back" onPress={() => goBack('/goals')} />
         <View style={s.flex} />
         <IconButton icon="edit" label="Edit goal" onPress={() => router.push({ pathname: '/goal/review', params: { id } })} />
-        <IconButton icon="more_vert" label="More goal actions" onPress={() => setMenu(!menu)} />
+        <IconButton icon="more-vert" label="More goal actions" onPress={() => setMenu(!menu)} />
       </View>
       {menu && <Action label="Back to goals" mode="secondary" onPress={() => router.dismissTo('/goals')} />}
       <Enter style={s.tight}>

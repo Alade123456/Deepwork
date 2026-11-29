@@ -8,7 +8,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CheckBurst, Enter, useMotionReduced } from '@/components/preview-motion';
 import { Action, AreaChip, C, Chip, Copy, Header, Icon, IconButton, Page, Sheet, Tile, Toggle, goBack, s, type IconName } from '@/components/preview-ui';
-import { images } from '@/constants/images';
 import { Typography } from '@/constants/theme';
 import { localDate } from '@/data/dates';
 import { breakDuration, breakLength, clock, focusLength, type FocusSession, type FocusTarget } from '@/data/focus-session';
@@ -97,7 +96,7 @@ export function FocusSetupScreen() {
       )}
       <View style={s.row}>
         <Action mode="secondary" label="Cancel" style={s.flex} onPress={() => goBack()} />
-        <Action label={active ? 'Resume session' : 'Start focus'} icon="play_arrow" style={s.flex} onPress={start} />
+        <Action label={active ? 'Resume session' : 'Start focus'} icon="play-arrow" filled style={s.flex} onPress={start} />
       </View>
     </Sheet>
   );
@@ -168,7 +167,7 @@ export function FocusRunningScreen() {
       <StatusBar style="light" />
       <View style={styles.focusPage}>
         <View style={styles.focusHeader}>
-          <View style={styles.minimize}><IconButton icon="expand_more" tone="dark" label="Minimize focus timer" onPress={() => goBack()} /></View>
+          <View style={styles.minimize}><IconButton icon="keyboard-arrow-down" tone="dark" label="Minimize focus timer" onPress={() => goBack()} /></View>
           <Copy kind="heading" header color={C.surface} style={s.center}>{session.target.title}</Copy>
           <View style={s.row}>
             <Chip label={session.target.area} tint="#302B55" color={C.surface} dot={taskCategories[session.target.area].dot} />
@@ -192,13 +191,13 @@ export function FocusRunningScreen() {
         {inBreak ? (
           <View style={[s.row, styles.darkFooter]}>
             <Action label="Skip break" mode="dark-secondary" style={s.flex} onPress={resume} />
-            <Action label={remaining <= 0 ? 'Finish session' : 'Resume focus'} icon="play_arrow" mode="sun" style={s.flex} onPress={resume} />
+            <Action label={remaining <= 0 ? 'Finish session' : 'Resume focus'} icon="play-arrow" filled mode="sun" style={s.flex} onPress={resume} />
           </View>
         ) : (
           <View style={[styles.controls, styles.darkFooter]}>
-            <FocusControl icon="stop" label="End" onPress={() => change('complete')} />
-            <FocusControl icon={isPaused ? 'play_arrow' : 'pause'} label={isPaused ? 'Resume' : 'Pause'} primary onPress={() => change(isPaused ? 'running' : 'paused')} />
-            <FocusControl icon="free_breakfast" label="Break" onPress={() => change('break')} />
+            <FocusControl icon="stop" filled label="End" onPress={() => change('complete')} />
+            <FocusControl icon={isPaused ? 'play-arrow' : 'pause'} filled label={isPaused ? 'Resume' : 'Pause'} primary onPress={() => change(isPaused ? 'running' : 'paused')} />
+            <FocusControl icon="coffee" label="Break" onPress={() => change('break')} />
           </View>
         )}
       </View>
@@ -206,12 +205,12 @@ export function FocusRunningScreen() {
   );
 }
 
-function FocusControl({ label, icon, primary, onPress }: { label: string; icon: IconName; primary?: boolean; onPress: () => void }) {
+function FocusControl({ label, icon, filled, primary, onPress }: { label: string; icon: IconName; filled?: boolean; primary?: boolean; onPress: () => void }) {
   return (
     <View style={styles.control}>
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
         style={({ pressed }) => [styles.controlIcon, primary && styles.controlPrimary, pressed && s.pressed]}>
-        <Icon name={icon} color={primary ? C.ink : C.surface} size={primary ? 29 : 23} />
+        <Icon name={icon} filled={filled} color={primary ? C.ink : C.surface} size={primary ? 29 : 24} />
       </Pressable>
       <Copy kind="caption" color={C.mutedOnDark}>{label}</Copy>
     </View>
@@ -295,8 +294,8 @@ export function FocusCompleteScreen() {
       </Enter>
       <Enter index={2} style={[s.card, styles.metrics]}>
         <Metric icon="timer" time={clock(session.focusedMs)} label="Focused" tint={C.violetTint} />
-        <Metric icon="free_breakfast" time={clock(session.breakMs)} label="Breaks" tint={C.sunTint} />
-        <Metric icon="calendar_today" time={`${Math.floor(todayMs / 3_600_000)} h ${Math.floor(todayMs / 60_000) % 60} min`} label="Today" tint="#D8EAFE" />
+        <Metric icon="coffee" time={clock(session.breakMs)} label="Breaks" tint={C.sunTint} />
+        <Metric icon="calendar-today" time={`${Math.floor(todayMs / 3_600_000)} h ${Math.floor(todayMs / 60_000) % 60} min`} label="Today" tint="#D8EAFE" />
       </Enter>
       <View style={s.stack}>
         <Copy kind="section" style={s.center}>{session.target.taskId ? 'Is the task finished?' : 'Your session is complete'}</Copy>
@@ -330,7 +329,9 @@ function CompletionBadge() {
   return (
     <View style={styles.badge} accessible={false} aria-hidden>
       <Animated.View style={[StyleSheet.absoluteFill, styles.badgeRing, reveal]}>
-        <Image accessible={false} source={images.focusRing} style={StyleSheet.absoluteFill} contentFit="contain" />
+        <View style={StyleSheet.absoluteFill}>
+          <Icon name="logomark" size={132} />
+        </View>
         <View style={styles.badgeCore}><Icon name="check" size={53} /></View>
       </Animated.View>
       <CheckBurst active={celebrate} />

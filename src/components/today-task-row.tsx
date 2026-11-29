@@ -1,10 +1,10 @@
 import { isLoaded } from 'expo-font';
-import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CheckBurst } from '@/components/preview-motion';
 import { Fonts, Spacing, TodayColors } from '@/constants/theme';
 import { taskCategories, type TodayTask } from '@/data/today-preview';
+import { Icon } from '@/icons/Icon';
 
 export function TodayTaskRow({
   task,
@@ -36,11 +36,7 @@ export function TodayTaskRow({
         style={({ pressed }) => [styles.touchTarget, pressed && styles.pressed]}>
         <View style={[styles.check, task.done && styles.checked]}>
           {task.done && (
-            <SymbolView
-              name={{ android: 'check', ios: 'checkmark', web: 'check' }}
-              size={18}
-              tintColor={TodayColors.ink}
-            />
+            <Icon name="check" size={18} color={TodayColors.ink} />
           )}
         </View>
         <CheckBurst active={task.done} />
@@ -68,11 +64,7 @@ export function TodayTaskRow({
           onPress={() => onFocus(task.id)}
           style={styles.touchTarget}>
           <View style={styles.focus}>
-            <SymbolView
-              name={{ android: 'play_arrow', ios: 'play.fill', web: 'play_arrow' }}
-              size={20}
-              tintColor={TodayColors.surface}
-            />
+            <Icon name="play-arrow" filled size={20} color={TodayColors.surface} />
           </View>
         </Pressable>
       )}

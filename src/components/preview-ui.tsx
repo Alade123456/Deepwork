@@ -1,7 +1,6 @@
 import { BottomSheet, Host, RNHostView, Switch } from '@expo/ui';
 import { router, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,18 +8,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Fonts, TodayColors as C, Typography } from '@/constants/theme';
 import type { Area } from '@/data/deep-work-preview';
 import { taskCategories } from '@/data/today-preview';
+import { Icon, type IconName } from '@/icons/Icon';
 import { sourceLabel } from '@/lib/ai-output';
 import type { InferenceSource } from '@/lib/deep-work-native';
 
 import { CheckBurst, Enter, useMotionReduced } from './preview-motion';
 
-export { C };
-
-export type IconName = NonNullable<Extract<SymbolViewProps['name'], object>['android']>;
-
-export function Icon({ name, color = C.ink, size = 22 }: { name: IconName; color?: string; size?: number }) {
-  return <SymbolView accessible={false} name={{ android: name, web: name }} size={size} tintColor={color} />;
-}
+export { C, Icon, type IconName };
 
 const type = StyleSheet.create({
   hero: { fontFamily: Fonts.sansExtraBold, fontSize: 36, lineHeight: 39, letterSpacing: -0.9 },
@@ -50,7 +44,7 @@ export function Header({ title, trailing, back, close = false }: {
 }) {
   return (
     <View style={s.row}>
-      <IconButton icon={close ? 'close' : 'arrow_back'} label={close ? 'Close' : 'Go back'} onPress={back ?? (() => goBack())} />
+      <IconButton icon={close ? 'close' : 'arrow-back'} label={close ? 'Close' : 'Go back'} onPress={back ?? (() => goBack())} />
       <Copy kind="heading" header style={s.flex}>{title}</Copy>
       {trailing}
     </View>
@@ -102,8 +96,8 @@ export function IconButton({ icon, label, onPress, tone = 'light' }: { icon: Ico
   );
 }
 
-export function Action({ label, onPress, mode = 'primary', icon, disabled, style }: {
-  label: string; onPress: () => void; mode?: 'primary' | 'secondary' | 'text' | 'sun' | 'dark-secondary'; icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle>;
+export function Action({ label, onPress, mode = 'primary', icon, filled, disabled, style }: {
+  label: string; onPress: () => void; mode?: 'primary' | 'secondary' | 'text' | 'sun' | 'dark-secondary'; icon?: IconName; filled?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const fill = { primary: C.ink, secondary: C.mutedSurface, text: 'transparent', sun: C.sun, 'dark-secondary': '#302B55' }[mode];
   const color = mode === 'primary' || mode === 'dark-secondary' ? C.surface : mode === 'text' ? C.violet : C.ink;
@@ -111,7 +105,7 @@ export function Action({ label, onPress, mode = 'primary', icon, disabled, style
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
       android_ripple={{ color: '#8A87A23D', borderless: false }}
       style={({ pressed }) => [s.action, mode === 'text' && s.textAction, { backgroundColor: fill }, style, disabled && s.disabled, pressed && s.pressed]}>
-      {icon && <Icon name={icon} color={color} size={19} />}
+      {icon && <Icon name={icon} color={color} filled={filled} />}
       <Copy kind="label" color={color} style={s.actionLabel}>{label}</Copy>
     </Pressable>
   );
@@ -135,13 +129,13 @@ export function Fab({ label, onPress }: { label: string; onPress: () => void }) 
   return <Action label={label} icon="add" onPress={onPress} style={s.fab} />;
 }
 
-export function Chip({ label, tint = C.mutedSurface, color = C.ink, icon, dot, mono }: {
-  label: string; tint?: string; color?: string; icon?: IconName; dot?: string; mono?: boolean;
+export function Chip({ label, tint = C.mutedSurface, color = C.ink, icon, filled, dot, mono }: {
+  label: string; tint?: string; color?: string; icon?: IconName; filled?: boolean; dot?: string; mono?: boolean;
 }) {
   return (
     <View style={[s.chip, { backgroundColor: tint }]}>
       {dot && <View style={[s.dot, { backgroundColor: dot }]} />}
-      {icon && <Icon name={icon} color={color} size={14} />}
+      {icon && <Icon name={icon} color={color} size={14} filled={filled} />}
       <Copy kind={mono ? 'mono' : 'caption'} color={color} style={s.chipLabel}>{label}</Copy>
     </View>
   );
@@ -160,7 +154,7 @@ export function SourceChip({ source }: { source: InferenceSource }) {
       accessibilityHint={cloud ? 'This request was processed by cloud Gemini.' : 'This request was processed on this phone.'}
       onPress={() => setOpen(!open)} style={s.source}>
       <Chip label={open ? (cloud ? 'Processed by cloud Gemini' : 'Processed on this phone') : sourceLabel(source)}
-        color={cloud ? C.violetInk : C.ink} tint={cloud ? C.violetTint : C.surface} icon={cloud ? 'cloud' : 'smartphone'} />
+        color={cloud ? C.violetInk : C.ink} tint={cloud ? C.violetTint : C.surface} icon={cloud ? 'cloud' : 'mobile'} />
     </Pressable>
   );
 }
@@ -220,7 +214,7 @@ export function Notice({ title, children, danger = false }: PropsWithChildren<{ 
   return (
     <Enter style={[s.card, { backgroundColor: danger ? '#FFE2E6' : C.violetTint }]}>
       <View style={s.row}>
-        <Icon name={danger ? 'error' : 'info'} color={danger ? '#851C3B' : C.violetInk} size={19} />
+        <Icon name={danger ? 'error' : 'info'} color={danger ? C.dangerInk : C.violetInk} size={19} />
         <Copy kind="label" color={danger ? '#851C3B' : C.violetInk} style={s.flex}>{title}</Copy>
       </View>
       {children}

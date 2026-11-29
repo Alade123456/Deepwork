@@ -49,7 +49,7 @@ export function BrainDumpScreen() {
   return (
     <Page footer={adding
       ? <Action label="Save task" disabled={!manualTitle.trim()} onPress={addTask} />
-      : <Action icon="auto_awesome" label={busy ? 'Thinking' : 'Find tasks'} disabled={busy || !state.notes.trim()} onPress={findTasks} />
+      : <Action icon="sparkle" label={busy ? 'Thinking' : 'Find tasks'} disabled={busy || !state.notes.trim()} onPress={findTasks} />
     } contentStyle={styles.content}>
       <Header title={adding ? 'Add task' : 'Brain dump'} close />
       {adding ? (

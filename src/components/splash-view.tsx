@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { images } from '@/constants/images';
 import { Fonts, SplashColors } from '@/constants/theme';
+import { Icon } from '@/icons/Icon';
 
 const ARTWORK_ASPECT_RATIO = 1075 / 1463;
 const ARTWORK_GAP = 40;
@@ -31,7 +32,6 @@ export function SplashView({ onReady, reveal, target, reduced }: {
   const width = stage?.width ?? 0;
   const height = stage?.height ?? 0;
   const [artworkSettled, setArtworkSettled] = useState(false);
-  const [ringSettled, setRingSettled] = useState(false);
   const safeHeight = height - insets.top - insets.bottom;
   const brandHeight = ARTWORK_GAP + RING_SIZE + WORDMARK_GAP + WORDMARK_LINE_HEIGHT * Math.min(fontScale, MAX_FONT_SCALE);
   const paddingTop = Math.max(insets.top, (height * 154) / 884);
@@ -41,14 +41,14 @@ export function SplashView({ onReady, reveal, target, reduced }: {
 
   useEffect(() => {
     if (!stage) return;
-    if (ringSettled && (artworkSettled || !showArtwork)) {
+    if (artworkSettled || !showArtwork) {
       onReady();
       return;
     }
     // A cached image can miss its load callback on the web.
     const fallback = setTimeout(onReady, 500);
     return () => clearTimeout(fallback);
-  }, [artworkSettled, onReady, ringSettled, showArtwork, stage]);
+  }, [artworkSettled, onReady, showArtwork, stage]);
 
   const artworkMotion = useAnimatedStyle(() => {
     const t = reveal.value;
@@ -89,8 +89,7 @@ export function SplashView({ onReady, reveal, target, reduced }: {
         <View style={styles.ring}>
           {Array.from({ length: 32 }, (_, i) => <ArcTick key={i} index={i} reveal={reveal} reduced={reduced} />)}
           <Animated.View style={[StyleSheet.absoluteFill, ringImage]}>
-            <Image accessible={false} contentFit="contain" onLoad={() => setRingSettled(true)} onError={() => setRingSettled(true)}
-              source={images.focusRing} style={StyleSheet.absoluteFill} />
+            <Icon name="logomark" size={RING_SIZE} />
           </Animated.View>
         </View>
         <Animated.View style={wordmark}>

@@ -31,6 +31,7 @@ export const TodayColors = {
   violet: AuthColors.link,
   violetTint: '#E6E3FF',
   violetInk: '#2A2290',
+  dangerInk: '#851C3B',
 } as const;
 
 export const Colors = {

@@ -1,0 +1,1995 @@
+{
+  "materialPackage": "@material-symbols/svg-500@0.49.0",
+  "style": "Rounded",
+  "weight": 500,
+  "defaultSizeDp": 24,
+  "standardHitTargetDp": 48,
+  "notes": [
+    "App screens are implemented uses. Stitch screens are design references.",
+    "OK means the expected local SVG is supplied. Device verification is recorded separately.",
+    "The system status bar is drawn by Android. Progress rings, chart marks, switch tracks, and the focus dial are UI graphics.",
+    "Starter vocabulary has no prescribed screen or color token until used.",
+    "Link and up-chevron are available to the dormant starter controls."
+  ],
+  "androidStatusBar": {
+    "signal_cellular_alt": [
+      "1.1",
+      "1.2",
+      "1.2b",
+      "1.3",
+      "1.4",
+      "2.1",
+      "2.3",
+      "2.4",
+      "2.5",
+      "3.1",
+      "3.2",
+      "3.4",
+      "3.5",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4",
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5"
+    ],
+    "wifi": [
+      "1.1",
+      "1.2",
+      "1.2b",
+      "1.3",
+      "1.4",
+      "2.1",
+      "2.3",
+      "2.4",
+      "2.5",
+      "3.1",
+      "3.2",
+      "3.4",
+      "3.5",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4",
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5"
+    ],
+    "battery_full": [
+      "1.1",
+      "1.2",
+      "1.2b",
+      "1.3",
+      "1.4",
+      "2.1",
+      "2.3",
+      "2.4",
+      "2.5",
+      "3.1",
+      "3.2",
+      "3.4",
+      "3.5",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4",
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5"
+    ]
+  },
+  "icons": [
+    {
+      "id": "accessibility-new",
+      "description": "Person stretching",
+      "materialSymbolsName": "accessibility_new",
+      "variants": {
+        "outline": "accessibility-new.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "taskCategories[area].ink"
+      ],
+      "appScreens": [
+        "Habits (legacy stretch icon)"
+      ],
+      "stitchScreens": [
+        "4.1"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/accessibility_new.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "add",
+      "description": "Plus",
+      "materialSymbolsName": "add",
+      "variants": {
+        "outline": "add.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.surface",
+        "C.ink"
+      ],
+      "appScreens": [
+        "Goals",
+        "Habits",
+        "Focus setup"
+      ],
+      "stitchScreens": [
+        "2.1",
+        "3.3",
+        "4.1"
+      ],
+      "accessibility": "Add goal, Add habit, Increase 5 minutes",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/add.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "arrow-back",
+      "description": "Left-pointing back arrow",
+      "materialSymbolsName": "arrow_back",
+      "variants": {
+        "outline": "arrow-back.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Sign-up",
+        "Plan my day",
+        "Goal coach/review/detail",
+        "Brain dump results",
+        "Settings",
+        "AI diagnostics",
+        "Calendar status",
+        "Focus no-session states"
+      ],
+      "stitchScreens": [
+        "1.2b",
+        "1.4",
+        "2.3",
+        "2.4",
+        "2.5",
+        "3.2",
+        "4.3",
+        "4.4",
+        "5.4"
+      ],
+      "accessibility": "Go back",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/arrow_back.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "bar-chart",
+      "description": "Vertical bar chart",
+      "materialSymbolsName": "bar_chart",
+      "variants": {
+        "outline": "bar-chart.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/bar_chart.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "bedtime",
+      "description": "Crescent moon",
+      "materialSymbolsName": "bedtime",
+      "variants": {
+        "outline": "bedtime.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.sunInk"
+      ],
+      "appScreens": [
+        "Today",
+        "Daily reflection"
+      ],
+      "stitchScreens": [
+        "1.3",
+        "1.5",
+        "5.1"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/bedtime.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "bolt",
+      "description": "Lightning bolt",
+      "materialSymbolsName": "bolt",
+      "variants": {
+        "outline": "bolt.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/bolt.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "brush",
+      "description": "Paintbrush",
+      "materialSymbolsName": "brush",
+      "variants": {
+        "outline": "brush.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "taskCategories[area].ink"
+      ],
+      "appScreens": [
+        "Habits (legacy drawing icon)"
+      ],
+      "stitchScreens": [
+        "4.1"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/brush.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "calendar-month",
+      "description": "Calendar month grid",
+      "materialSymbolsName": "calendar_month",
+      "variants": {
+        "outline": "calendar-month.svg"
+      },
+      "sizesDp": [
+        18,
+        24
+      ],
+      "colorTokens": [
+        "C.ink",
+        "taskCategories[area].ink"
+      ],
+      "appScreens": [
+        "Habits (saved/default icon)",
+        "Settings"
+      ],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/calendar_month.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "calendar-today",
+      "description": "Calendar page",
+      "materialSymbolsName": "calendar_today",
+      "variants": {
+        "outline": "calendar-today.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Focus complete"
+      ],
+      "stitchScreens": [
+        "4.3"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/calendar_today.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "check",
+      "description": "Tick",
+      "materialSymbolsName": "check",
+      "variants": {
+        "outline": "check.svg"
+      },
+      "sizesDp": [
+        16,
+        18,
+        24,
+        53
+      ],
+      "colorTokens": [
+        "C.ink",
+        "C.surface"
+      ],
+      "appScreens": [
+        "Today",
+        "Goals and Brain dump review",
+        "Plan my day",
+        "Habits",
+        "AI Privacy",
+        "Focus complete"
+      ],
+      "stitchScreens": [
+        "1.3",
+        "2.4",
+        "2.5",
+        "3.2",
+        "3.5",
+        "4.1",
+        "4.3",
+        "4.5",
+        "5.1",
+        "5.4"
+      ],
+      "accessibility": "checked state or action label",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/check.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "check-box",
+      "description": "Checked square",
+      "materialSymbolsName": "check_box",
+      "variants": {
+        "outline": "check-box.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [
+        "2.4",
+        "3.2",
+        "4.3",
+        "5.4"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/check_box.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "check-box-outline-blank",
+      "description": "Empty checkbox",
+      "materialSymbolsName": "check_box_outline_blank",
+      "variants": {
+        "outline": "check-box-outline-blank.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [
+        "2.4",
+        "3.2",
+        "4.3",
+        "5.4"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/check_box_outline_blank.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "check-circle",
+      "description": "Tick in a circle",
+      "materialSymbolsName": "check_circle",
+      "variants": {
+        "outline": "check-circle.svg",
+        "fill": "check-circle-fill.svg"
+      },
+      "sizesDp": [
+        14
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Goal coach"
+      ],
+      "stitchScreens": [
+        "2.3"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/check_circle.svg",
+        "fill": "@material-symbols/svg-500@0.49.0/rounded/check_circle-fill.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "checklist",
+      "description": "List with check marks",
+      "materialSymbolsName": "checklist",
+      "variants": {
+        "outline": "checklist.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/checklist.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "chevron-left",
+      "description": "Left chevron",
+      "materialSymbolsName": "chevron_left",
+      "variants": {
+        "outline": "chevron-left.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/chevron_left.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "chevron-right",
+      "description": "Right chevron",
+      "materialSymbolsName": "chevron_right",
+      "variants": {
+        "outline": "chevron-right.svg"
+      },
+      "sizesDp": [
+        18,
+        24
+      ],
+      "colorTokens": [
+        "C.ink",
+        "C.mutedInk"
+      ],
+      "appScreens": [
+        "Add goal",
+        "Goal review",
+        "Settings"
+      ],
+      "stitchScreens": [
+        "2.2",
+        "2.4",
+        "4.3",
+        "4.4"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/chevron_right.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "close",
+      "description": "Cross",
+      "materialSymbolsName": "close",
+      "variants": {
+        "outline": "close.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Brain dump",
+        "Focus complete",
+        "Add habit"
+      ],
+      "stitchScreens": [
+        "3.1",
+        "3.5",
+        "4.2",
+        "5.2"
+      ],
+      "accessibility": "Close",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/close.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "cloud",
+      "description": "Cloud outline",
+      "materialSymbolsName": "cloud",
+      "variants": {
+        "outline": "cloud.svg"
+      },
+      "sizesDp": [
+        14,
+        18,
+        24
+      ],
+      "colorTokens": [
+        "C.violetInk",
+        "C.ink"
+      ],
+      "appScreens": [
+        "Plan my day",
+        "Goal coach/review",
+        "Brain dump",
+        "Habits",
+        "Settings",
+        "AI Privacy"
+      ],
+      "stitchScreens": [
+        "2.4",
+        "3.2",
+        "4.5"
+      ],
+      "accessibility": "Cloud or expanded source label",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/cloud.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "cloud-off",
+      "description": "Cloud with a slash",
+      "materialSymbolsName": "cloud_off",
+      "variants": {
+        "outline": "cloud-off.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/cloud_off.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "cloud-sync",
+      "description": "Cloud with sync arrows",
+      "materialSymbolsName": "cloud_sync",
+      "variants": {
+        "outline": "cloud-sync.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/cloud_sync.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "coffee",
+      "description": "Coffee cup",
+      "materialSymbolsName": "coffee",
+      "variants": {
+        "outline": "coffee.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.surface",
+        "C.ink"
+      ],
+      "appScreens": [
+        "Focus running",
+        "Focus complete"
+      ],
+      "stitchScreens": [
+        "3.4",
+        "3.5"
+      ],
+      "accessibility": "Break",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/coffee.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "delete",
+      "description": "Trash can",
+      "materialSymbolsName": "delete",
+      "variants": {
+        "outline": "delete.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/delete.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "download",
+      "description": "Down arrow into a tray",
+      "materialSymbolsName": "download",
+      "variants": {
+        "outline": "download.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/download.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "drag-indicator",
+      "description": "Six-dot drag handle",
+      "materialSymbolsName": "drag_indicator",
+      "variants": {
+        "outline": "drag-indicator.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/drag_indicator.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "edit",
+      "description": "Edit",
+      "materialSymbolsName": "edit",
+      "variants": {
+        "outline": "edit.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Add goal",
+        "Goal detail",
+        "Brain dump results"
+      ],
+      "stitchScreens": [
+        "2.2",
+        "2.4",
+        "2.5"
+      ],
+      "accessibility": "Edit goal or Edit <task>",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/edit.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "edit-note",
+      "description": "Note and pencil",
+      "materialSymbolsName": "edit_note",
+      "variants": {
+        "outline": "edit-note.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.violetInk"
+      ],
+      "appScreens": [
+        "Today"
+      ],
+      "stitchScreens": [
+        "1.3",
+        "5.1"
+      ],
+      "accessibility": "Brain dump",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/edit_note.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "error",
+      "description": "Exclamation mark in a circle",
+      "materialSymbolsName": "error",
+      "variants": {
+        "outline": "error.svg"
+      },
+      "sizesDp": [
+        19
+      ],
+      "colorTokens": [
+        "C.dangerInk"
+      ],
+      "appScreens": [
+        "Sign-up",
+        "Today",
+        "Plan my day",
+        "Goals",
+        "Brain dump",
+        "Habits",
+        "Settings",
+        "Focus"
+      ],
+      "stitchScreens": [
+        "5.2"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/error.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "event-available",
+      "description": "Calendar with a check",
+      "materialSymbolsName": "event_available",
+      "variants": {
+        "outline": "event-available.svg"
+      },
+      "sizesDp": [
+        60
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Add habit"
+      ],
+      "stitchScreens": [
+        "4.2"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/event_available.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "fact-check",
+      "description": "Checklist in a square",
+      "materialSymbolsName": "fact_check",
+      "variants": {
+        "outline": "fact-check.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [
+        "4.1"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/fact_check.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "flag",
+      "description": "Flag on a pole",
+      "materialSymbolsName": "flag",
+      "variants": {
+        "outline": "flag.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/flag.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "google-g",
+      "description": "Multicolor Google G",
+      "materialSymbolsName": null,
+      "variants": {
+        "outline": "google-g.svg"
+      },
+      "sizesDp": [
+        20
+      ],
+      "colorTokens": [
+        "Official Google colors"
+      ],
+      "appScreens": [
+        "Sign in",
+        "Sign-up"
+      ],
+      "stitchScreens": [
+        "1.2",
+        "1.2b"
+      ],
+      "accessibility": "Continue with Google",
+      "sources": {
+        "outline": "https://developers.google.com/static/identity/images/g-logo.png"
+      },
+      "baselineStatus": "OK",
+      "status": "OK"
+    },
+    {
+      "id": "home",
+      "description": "House outline",
+      "materialSymbolsName": "home",
+      "variants": {
+        "outline": "home.svg",
+        "fill": "home-fill.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/home.svg",
+        "fill": "@material-symbols/svg-500@0.49.0/rounded/home-fill.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "info",
+      "description": "Information in a circle",
+      "materialSymbolsName": "info",
+      "variants": {
+        "outline": "info.svg"
+      },
+      "sizesDp": [
+        19
+      ],
+      "colorTokens": [
+        "C.violetInk"
+      ],
+      "appScreens": [
+        "Today",
+        "Plan my day",
+        "Goals",
+        "Brain dump",
+        "Habits",
+        "Settings",
+        "Focus",
+        "Calendar status"
+      ],
+      "stitchScreens": [
+        "4.3"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/info.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "keyboard-arrow-down",
+      "description": "Down chevron",
+      "materialSymbolsName": "keyboard_arrow_down",
+      "variants": {
+        "outline": "keyboard-arrow-down.svg"
+      },
+      "sizesDp": [
+        14,
+        24
+      ],
+      "colorTokens": [
+        "C.surface",
+        "theme.text"
+      ],
+      "appScreens": [
+        "Focus running",
+        "Focus break"
+      ],
+      "stitchScreens": [
+        "3.4",
+        "5.5"
+      ],
+      "accessibility": "Minimize focus timer or section title",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/keyboard_arrow_down.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "keyboard-arrow-up",
+      "description": "Up chevron",
+      "materialSymbolsName": "keyboard_arrow_up",
+      "variants": {
+        "outline": "keyboard-arrow-up.svg"
+      },
+      "sizesDp": [
+        14
+      ],
+      "colorTokens": [
+        "theme.text"
+      ],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "section title",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/keyboard_arrow_up.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "lightbulb",
+      "description": "Light bulb",
+      "materialSymbolsName": "lightbulb",
+      "variants": {
+        "outline": "lightbulb.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/lightbulb.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "link",
+      "description": "Chain link",
+      "materialSymbolsName": "link",
+      "variants": {
+        "outline": "link.svg"
+      },
+      "sizesDp": [
+        12
+      ],
+      "colorTokens": [
+        "Colors[scheme].text"
+      ],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "Docs",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/link.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "lock",
+      "description": "Closed padlock",
+      "materialSymbolsName": "lock",
+      "variants": {
+        "outline": "lock.svg"
+      },
+      "sizesDp": [
+        16
+      ],
+      "colorTokens": [
+        "C.mutedInk"
+      ],
+      "appScreens": [
+        "Brain dump"
+      ],
+      "stitchScreens": [
+        "1.2b",
+        "3.1"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/lock.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "logomark",
+      "description": "Focus Ring with a gap and center dot",
+      "materialSymbolsName": null,
+      "variants": {
+        "outline": "logomark.svg"
+      },
+      "sizesDp": [
+        48,
+        132
+      ],
+      "colorTokens": [
+        "Focus Ring brand gradient and C.ink"
+      ],
+      "appScreens": [
+        "Splash",
+        "Focus complete"
+      ],
+      "stitchScreens": [
+        "1.1",
+        "3.5"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "Original Deep Work Focus Ring from Stitch 1.1 and the supplied focus-ring.png"
+      },
+      "baselineStatus": "OK",
+      "status": "OK"
+    },
+    {
+      "id": "logout",
+      "description": "Arrow leaving a doorway",
+      "materialSymbolsName": "logout",
+      "variants": {
+        "outline": "logout.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/logout.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "mail",
+      "description": "Envelope",
+      "materialSymbolsName": "mail",
+      "variants": {
+        "outline": "mail.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [
+        "1.2b"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/mail.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "memory",
+      "description": "Processor chip",
+      "materialSymbolsName": "memory",
+      "variants": {
+        "outline": "memory.svg"
+      },
+      "sizesDp": [
+        18
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Settings"
+      ],
+      "stitchScreens": [
+        "4.4"
+      ],
+      "accessibility": "AI diagnostics",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/memory.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "menu-book",
+      "description": "Open book",
+      "materialSymbolsName": "menu_book",
+      "variants": {
+        "outline": "menu-book.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "taskCategories[area].ink"
+      ],
+      "appScreens": [
+        "Habits (legacy reading icon)"
+      ],
+      "stitchScreens": [
+        "4.1"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/menu_book.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "mobile",
+      "description": "Phone outline",
+      "materialSymbolsName": "mobile",
+      "variants": {
+        "outline": "mobile.svg"
+      },
+      "sizesDp": [
+        14,
+        18,
+        24
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Plan my day",
+        "Goal coach/review",
+        "Brain dump",
+        "Habits",
+        "Settings",
+        "AI Privacy"
+      ],
+      "stitchScreens": [
+        "1.4",
+        "2.3",
+        "3.1",
+        "4.1",
+        "4.5"
+      ],
+      "accessibility": "On device or expanded source label",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/mobile.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "more-horiz",
+      "description": "Three horizontal dots",
+      "materialSymbolsName": "more_horiz",
+      "variants": {
+        "outline": "more-horiz.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/more_horiz.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "more-vert",
+      "description": "Three vertical dots",
+      "materialSymbolsName": "more_vert",
+      "variants": {
+        "outline": "more-vert.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Goal detail"
+      ],
+      "stitchScreens": [
+        "2.5"
+      ],
+      "accessibility": "More goal actions",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/more_vert.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "notifications",
+      "description": "Notification bell",
+      "materialSymbolsName": "notifications",
+      "variants": {
+        "outline": "notifications.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/notifications.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "pause",
+      "description": "Two pause bars",
+      "materialSymbolsName": "pause",
+      "variants": {
+        "outline": "pause.svg",
+        "fill": "pause-fill.svg"
+      },
+      "sizesDp": [
+        29
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Focus running"
+      ],
+      "stitchScreens": [
+        "3.4"
+      ],
+      "accessibility": "Pause",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/pause.svg",
+        "fill": "@material-symbols/svg-500@0.49.0/rounded/pause-fill.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "person",
+      "description": "Person silhouette",
+      "materialSymbolsName": "person",
+      "variants": {
+        "outline": "person.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.violet",
+        "C.sunInk"
+      ],
+      "appScreens": [
+        "Sign-up",
+        "Settings account summary"
+      ],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/person.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "play-arrow",
+      "description": "Play triangle",
+      "materialSymbolsName": "play_arrow",
+      "variants": {
+        "outline": "play-arrow.svg",
+        "fill": "play-arrow-fill.svg"
+      },
+      "sizesDp": [
+        20,
+        24,
+        29
+      ],
+      "colorTokens": [
+        "C.ink",
+        "C.surface"
+      ],
+      "appScreens": [
+        "Today",
+        "Goal detail",
+        "Focus setup",
+        "Focus running and break"
+      ],
+      "stitchScreens": [
+        "1.3",
+        "2.5",
+        "3.3",
+        "5.1",
+        "5.3",
+        "5.5"
+      ],
+      "accessibility": "Start focus or Resume",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/play_arrow.svg",
+        "fill": "@material-symbols/svg-500@0.49.0/rounded/play_arrow-fill.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "radio-button-unchecked",
+      "description": "Empty radio circle",
+      "materialSymbolsName": "radio_button_unchecked",
+      "variants": {
+        "outline": "radio-button-unchecked.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [
+        "1.3",
+        "2.5",
+        "4.1",
+        "5.1",
+        "5.3"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/radio_button_unchecked.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "refresh",
+      "description": "Circular arrow",
+      "materialSymbolsName": "refresh",
+      "variants": {
+        "outline": "refresh.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/refresh.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "remove",
+      "description": "Minus sign",
+      "materialSymbolsName": "remove",
+      "variants": {
+        "outline": "remove.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Focus setup"
+      ],
+      "stitchScreens": [
+        "3.3"
+      ],
+      "accessibility": "Decrease 5 minutes",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/remove.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "repeat",
+      "description": "Two looping arrows",
+      "materialSymbolsName": "repeat",
+      "variants": {
+        "outline": "repeat.svg",
+        "fill": "repeat-fill.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink",
+        "C.mutedOnDark"
+      ],
+      "appScreens": [
+        "Today",
+        "Goals",
+        "Habits navigation"
+      ],
+      "stitchScreens": [
+        "1.3",
+        "2.1",
+        "4.1",
+        "5.1",
+        "5.3"
+      ],
+      "accessibility": "Habits",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/repeat.svg",
+        "fill": "@material-symbols/svg-500@0.49.0/rounded/repeat-fill.svg with a Deep Work heavier selected path"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "schedule",
+      "description": "Clock face",
+      "materialSymbolsName": "schedule",
+      "variants": {
+        "outline": "schedule.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/schedule.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "settings",
+      "description": "Gear",
+      "materialSymbolsName": "settings",
+      "variants": {
+        "outline": "settings.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Today guest avatar"
+      ],
+      "stitchScreens": [],
+      "accessibility": "Open settings",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/settings.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "share",
+      "description": "Three connected nodes",
+      "materialSymbolsName": "share",
+      "variants": {
+        "outline": "share.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/share.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "shield",
+      "description": "Shield outline",
+      "materialSymbolsName": "shield",
+      "variants": {
+        "outline": "shield.svg"
+      },
+      "sizesDp": [
+        18
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Settings"
+      ],
+      "stitchScreens": [
+        "4.4"
+      ],
+      "accessibility": "Privacy mode",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/shield.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "sparkle",
+      "description": "Four-point concave star",
+      "materialSymbolsName": null,
+      "variants": {
+        "outline": "sparkle.svg"
+      },
+      "sizesDp": [
+        18,
+        24
+      ],
+      "colorTokens": [
+        "C.ink",
+        "C.surface",
+        "C.violetInk"
+      ],
+      "appScreens": [
+        "Today",
+        "Plan my day",
+        "Add goal",
+        "Goal coach",
+        "Brain dump",
+        "Habits"
+      ],
+      "stitchScreens": [
+        "1.3",
+        "2.2",
+        "2.3",
+        "3.1",
+        "3.2",
+        "4.1",
+        "5.2",
+        "5.3"
+      ],
+      "accessibility": "Label of the AI action",
+      "sources": {
+        "outline": "Original four-point path supplied in the icon brief"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "stars",
+      "description": "Star inside a circle",
+      "materialSymbolsName": "stars",
+      "variants": {
+        "outline": "stars.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/stars.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "stop",
+      "description": "Stop square",
+      "materialSymbolsName": "stop",
+      "variants": {
+        "outline": "stop.svg",
+        "fill": "stop-fill.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.surface"
+      ],
+      "appScreens": [
+        "Focus running"
+      ],
+      "stitchScreens": [
+        "3.4"
+      ],
+      "accessibility": "End",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/stop.svg",
+        "fill": "@material-symbols/svg-500@0.49.0/rounded/stop-fill.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "swap-horiz",
+      "description": "Horizontal opposing arrows",
+      "materialSymbolsName": "swap_horiz",
+      "variants": {
+        "outline": "swap-horiz.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [
+        "1.4"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/swap_horiz.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "swap-vert",
+      "description": "Vertical opposing arrows",
+      "materialSymbolsName": "swap_vert",
+      "variants": {
+        "outline": "swap-vert.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/swap_vert.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "task-alt",
+      "description": "Check mark in an open circle",
+      "materialSymbolsName": "task_alt",
+      "variants": {
+        "outline": "task-alt.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/task_alt.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "timer",
+      "description": "Stopwatch",
+      "materialSymbolsName": "timer",
+      "variants": {
+        "outline": "timer.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.sunInk",
+        "C.ink"
+      ],
+      "appScreens": [
+        "Focus setup",
+        "Focus complete"
+      ],
+      "stitchScreens": [
+        "3.3",
+        "3.5"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/timer.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "today",
+      "description": "Calendar with a date dot",
+      "materialSymbolsName": "today",
+      "variants": {
+        "outline": "today.svg",
+        "fill": "today-fill.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink",
+        "C.mutedOnDark"
+      ],
+      "appScreens": [
+        "Today",
+        "Goals",
+        "Habits navigation"
+      ],
+      "stitchScreens": [
+        "1.3",
+        "2.1",
+        "3.5",
+        "4.1",
+        "5.1",
+        "5.3"
+      ],
+      "accessibility": "Today",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/today.svg",
+        "fill": "@material-symbols/svg-500@0.49.0/rounded/today-fill.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "track-changes",
+      "description": "Concentric target",
+      "materialSymbolsName": "track_changes",
+      "variants": {
+        "outline": "track-changes.svg",
+        "fill": "track-changes-fill.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [
+        "C.ink",
+        "C.mutedOnDark",
+        "C.violet"
+      ],
+      "appScreens": [
+        "Today",
+        "Goals",
+        "Habits navigation",
+        "Add goal"
+      ],
+      "stitchScreens": [
+        "1.3",
+        "2.1",
+        "2.2",
+        "4.1",
+        "5.1",
+        "5.3"
+      ],
+      "accessibility": "Goals tab",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/track_changes.svg",
+        "fill": "@material-symbols/svg-500@0.49.0/rounded/track_changes-fill.svg with a Deep Work heavier selected path"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "tune",
+      "description": "Adjustment sliders",
+      "materialSymbolsName": "tune",
+      "variants": {
+        "outline": "tune.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/tune.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "visibility",
+      "description": "Eye",
+      "materialSymbolsName": "visibility",
+      "variants": {
+        "outline": "visibility.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [
+        "1.2b"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/visibility.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "warning",
+      "description": "Warning triangle",
+      "materialSymbolsName": "warning",
+      "variants": {
+        "outline": "warning.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/warning.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    },
+    {
+      "id": "wifi",
+      "description": "Wi-Fi arcs",
+      "materialSymbolsName": "wifi",
+      "variants": {
+        "outline": "wifi.svg"
+      },
+      "sizesDp": [
+        18
+      ],
+      "colorTokens": [
+        "C.ink"
+      ],
+      "appScreens": [
+        "Settings"
+      ],
+      "stitchScreens": [
+        "4.4"
+      ],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/wifi.svg"
+      },
+      "baselineStatus": "broken",
+      "status": "OK"
+    },
+    {
+      "id": "wifi-off",
+      "description": "Wi-Fi with a slash",
+      "materialSymbolsName": "wifi_off",
+      "variants": {
+        "outline": "wifi-off.svg"
+      },
+      "sizesDp": [
+        24
+      ],
+      "colorTokens": [],
+      "appScreens": [],
+      "stitchScreens": [],
+      "accessibility": "decorative",
+      "sources": {
+        "outline": "@material-symbols/svg-500@0.49.0/rounded/wifi_off.svg"
+      },
+      "baselineStatus": "missing",
+      "status": "OK"
+    }
+  ],
+  "referenceFiles": {
+    "1.1": "Splash",
+    "1.2": "Sign in",
+    "1.2b": "Sign up",
+    "1.3": "Today",
+    "1.4": "Plan my day",
+    "1.5": "Daily reflection",
+    "2.1": "Goals",
+    "2.2": "Add goal",
+    "2.3": "Ai coach question",
+    "2.4": "Review your goal",
+    "2.5": "Goal detail",
+    "3.1": "Brain dump",
+    "3.2": "Brain dump results",
+    "3.3": "Focus setup",
+    "3.4": "Focus running",
+    "3.5": "Focus complete",
+    "4.1": "Habits",
+    "4.2": "Add habit",
+    "4.3": "Publish to google calendar",
+    "4.4": "Settings",
+    "4.5": "Ai privacy",
+    "5.1": "Today planned",
+    "5.2": "Brain dump failed",
+    "5.3": "Ai unavailable",
+    "5.4": "Calendar published",
+    "5.5": "Focus break"
+  }
+}

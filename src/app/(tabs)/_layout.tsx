@@ -10,7 +10,7 @@ import { C, Copy, Icon } from '@/components/preview-ui';
 
 const destinations = [
   { name: 'today', label: 'Today', href: '/today', icon: 'today' },
-  { name: 'goals', label: 'Goals', href: '/goals', icon: 'track_changes' },
+  { name: 'goals', label: 'Goals', href: '/goals', icon: 'track-changes' },
   { name: 'habits', label: 'Habits', href: '/habits', icon: 'repeat' },
 ] as const;
 
@@ -36,10 +36,10 @@ export default function TabsLayout() {
           const color = active ? C.ink : C.mutedOnDark;
           return (
             <TabTrigger key={dest.name} name={dest.name} href={dest.href}
-              accessibilityRole="tab" accessibilityLabel={dest.label} accessibilityState={{ selected: active }}
+              accessibilityRole="tab" accessibilityLabel={dest.label} aria-selected={active}
               style={[styles.tab, active && styles.active]}>
               <View style={styles.label}>
-                <Icon name={dest.icon} size={20} color={color} />
+                <Icon name={dest.icon} filled={active} color={color} />
                 <Copy kind="caption" color={color} style={styles.text}>{dest.label}</Copy>
               </View>
             </TabTrigger>

@@ -14,6 +14,13 @@ import { useAiAction } from '@/hooks/use-ai-action';
 import { aiService } from '@/lib/ai-service';
 import type { InferenceSource } from '@/lib/deep-work-native';
 
+const habitIcons = {
+  self_improvement: 'accessibility-new',
+  menu_book: 'menu-book',
+  calendar_month: 'calendar-month',
+  draw: 'brush',
+} as const satisfies Record<Habit['icon'], string>;
+
 export function HabitsScreen() {
   const { state, setState } = usePreview();
   const today = useLocalToday();
@@ -77,7 +84,7 @@ export function HabitsScreen() {
           return (
             <Enter key={habit.id} index={index} style={[s.card, s.row, styles.row]}>
               {canCheck && <Check checked={habit.checkIns.includes(date)} label={`Check in: ${habit.title}`} sun round onPress={() => toggle(habit)} />}
-              <Tile icon={habit.icon} color={tint.ink} tint={tint.tint} size={38} />
+              <Tile icon={habitIcons[habit.icon] ?? 'calendar-month'} color={tint.ink} tint={tint.tint} size={38} />
               <View style={[s.flex, s.tight]}>
                 <Copy kind="label">{habit.title}</Copy>
                 <Enter key={streak}>
@@ -100,7 +107,7 @@ export function HabitsScreen() {
       {reflection && (
         <Enter index={4} style={[s.card, { backgroundColor: C.violetTint }]}>
           <View style={s.row}>
-            <Icon name="auto_awesome" color={C.violetInk} size={18} />
+            <Icon name="sparkle" color={C.violetInk} size={18} />
             <Copy kind="label" style={s.flex}>A short reflection</Copy>
             <SourceChip source={reflection.source} />
           </View>
@@ -153,7 +160,7 @@ export function AddHabitScreen() {
       <Header title="New habit" close back={() => goBack('/habits')} />
       <Animated.View style={[styles.sticker, floating]}>
         <View style={styles.stickerOffset} />
-        <View style={styles.stickerIcon}><Icon name="event_available" size={60} /></View>
+        <View style={styles.stickerIcon}><Icon name="event-available" size={60} /></View>
       </Animated.View>
       <Field label="Name your habit" value={name} onChangeText={setName} placeholder="Morning stretch" maxLength={80} />
       <View style={s.stack}>
