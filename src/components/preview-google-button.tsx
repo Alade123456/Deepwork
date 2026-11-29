@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Fonts, Spacing, TodayColors } from '@/constants/theme';
 import { Icon } from '@/icons/Icon';
+import { Layout } from '@/layout/metrics';
 
 export function PreviewGoogleButton({ onPress }: { onPress?: () => void }) {
   return (
@@ -16,7 +17,7 @@ export function PreviewGoogleButton({ onPress }: { onPress?: () => void }) {
       <View style={styles.mark}>
         <Icon name="google-g" size={20} />
       </View>
-      <Text style={[styles.label, isLoaded(Fonts.sansBold) && styles.labelFont]}>
+      <Text maxFontSizeMultiplier={Layout.fontScale.body} style={[styles.label, isLoaded(Fonts.sansBold) && styles.labelFont]}>
         Continue with Google
       </Text>
     </Pressable>
@@ -25,7 +26,8 @@ export function PreviewGoogleButton({ onPress }: { onPress?: () => void }) {
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 56,
+    minHeight: Layout.actionMinHeight,
+    minWidth: Layout.touchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

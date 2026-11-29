@@ -3,7 +3,7 @@
     "name": "Deep Work",
     "slug": "Deepwork",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/focus-ring.png",
     "scheme": "deepwork",
     "userInterfaceStyle": "automatic",

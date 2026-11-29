@@ -1,20 +1,23 @@
 import { isLoaded } from 'expo-font';
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View, type LayoutRectangle } from 'react-native';
+import { StyleSheet, Text, View, type LayoutRectangle } from 'react-native';
 import Animated, { Easing, Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { images } from '@/constants/images';
 import { Fonts, SplashColors } from '@/constants/theme';
 import { Icon } from '@/icons/Icon';
+import { Screen } from '@/layout/screen';
+import { Layout } from '@/layout/metrics';
+import { useContentWidth } from '@/layout/window';
 
 const ARTWORK_ASPECT_RATIO = 1075 / 1463;
 const ARTWORK_GAP = 40;
 const RING_SIZE = 48;
 const WORDMARK_GAP = 12;
 const WORDMARK_LINE_HEIGHT = 35;
-const MAX_FONT_SCALE = 1.5;
+const MAX_FONT_SCALE = Layout.fontScale.display;
 const arcColors = ['#4A3DF0', '#6557F4', '#A95CE2', '#E96CAF', '#FFAB62', '#FFC53D', '#E96CAF', '#8153EE'];
 
 export function SplashView({ onReady, reveal, target, reduced }: {
@@ -23,24 +26,16 @@ export function SplashView({ onReady, reveal, target, reduced }: {
   target?: LayoutRectangle;
   reduced: boolean;
 }) {
-  const { fontScale = 1 } = useWindowDimensions();
+  const { window, width } = useContentWidth();
   const insets = useSafeAreaInsets();
   const art = useRef<ComponentRef<typeof View>>(null);
   const [origin, setOrigin] = useState<LayoutRectangle>();
-  const [stage, setStage] = useState<{ width: number; height: number }>();
-  // The measured stage gives web hydration and Android the same starting geometry.
-  const width = stage?.width ?? 0;
-  const height = stage?.height ?? 0;
   const [artworkSettled, setArtworkSettled] = useState(false);
-  const safeHeight = height - insets.top - insets.bottom;
-  const brandHeight = ARTWORK_GAP + RING_SIZE + WORDMARK_GAP + WORDMARK_LINE_HEIGHT * Math.min(fontScale, MAX_FONT_SCALE);
-  const paddingTop = Math.max(insets.top, (height * 154) / 884);
-  const artworkWidth = Math.max(0, Math.min(300, width - insets.left - insets.right - 40,
-    (safeHeight - (paddingTop - insets.top) - brandHeight - 16) * ARTWORK_ASPECT_RATIO));
+  const safeHeight = Math.max(0, window.height - insets.top - insets.bottom);
+  const artworkWidth = Math.min(300, width, safeHeight * 0.48 * ARTWORK_ASPECT_RATIO);
   const showArtwork = artworkWidth > 0;
 
   useEffect(() => {
-    if (!stage) return;
     if (artworkSettled || !showArtwork) {
       onReady();
       return;
@@ -48,7 +43,7 @@ export function SplashView({ onReady, reveal, target, reduced }: {
     // A cached image can miss its load callback on the web.
     const fallback = setTimeout(onReady, 500);
     return () => clearTimeout(fallback);
-  }, [artworkSettled, onReady, showArtwork, stage]);
+  }, [artworkSettled, onReady, showArtwork]);
 
   const artworkMotion = useAnimatedStyle(() => {
     const t = reveal.value;
@@ -73,32 +68,32 @@ export function SplashView({ onReady, reveal, target, reduced }: {
   }));
 
   return (
-    <View pointerEvents="none" accessibilityElementsHidden={false} onLayout={({ nativeEvent }) => {
-      const { width, height } = nativeEvent.layout;
-      if (width > 0 && height > 0) setStage({ width, height });
-    }}
-      style={[styles.screen, { paddingTop, paddingLeft: insets.left + 20, paddingRight: insets.right + 20, paddingBottom: insets.bottom }]}>
-      <View ref={art} collapsable={false} style={{ width: artworkWidth, aspectRatio: ARTWORK_ASPECT_RATIO }}
-        onLayout={() => art.current?.measureInWindow((x, y, w, h) => setOrigin({ x, y, width: w, height: h }))}>
-        <Animated.View style={[StyleSheet.absoluteFill, artworkMotion]}>
-          <Image accessible={false} contentFit="contain" onLoad={() => setArtworkSettled(true)} onError={() => setArtworkSettled(true)}
-            source={images.splashIllustration} style={StyleSheet.absoluteFill} />
-        </Animated.View>
-      </View>
-      <View style={styles.brand}>
-        <View style={styles.ring}>
-          {Array.from({ length: 32 }, (_, i) => <ArcTick key={i} index={i} reveal={reveal} reduced={reduced} />)}
-          <Animated.View style={[StyleSheet.absoluteFill, ringImage]}>
-            <Icon name="logomark" size={RING_SIZE} />
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Screen contentStyle={styles.screen}>
+        <View style={styles.topSpace} />
+        <View ref={art} collapsable={false} style={{ width: artworkWidth, aspectRatio: ARTWORK_ASPECT_RATIO }}
+          onLayout={() => art.current?.measureInWindow((x, y, w, h) => setOrigin({ x, y, width: w, height: h }))}>
+          <Animated.View style={[StyleSheet.absoluteFill, artworkMotion]}>
+            <Image accessible={false} contentFit="contain" onLoad={() => setArtworkSettled(true)} onError={() => setArtworkSettled(true)}
+              source={images.splashIllustration} style={StyleSheet.absoluteFill} />
           </Animated.View>
         </View>
-        <Animated.View style={wordmark}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE}
-            style={[styles.wordmark, isLoaded(Fonts.sansExtraBold) && styles.wordmarkFont]}>
-            Deep Work
-          </Text>
-        </Animated.View>
-      </View>
+        <View style={styles.brand}>
+          <View style={styles.ring}>
+            {Array.from({ length: 32 }, (_, i) => <ArcTick key={i} index={i} reveal={reveal} reduced={reduced} />)}
+            <Animated.View style={[StyleSheet.absoluteFill, ringImage]}>
+              <Icon name="logomark" size={RING_SIZE} />
+            </Animated.View>
+          </View>
+          <Animated.View style={wordmark}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE}
+              style={[styles.wordmark, isLoaded(Fonts.sansExtraBold) && styles.wordmarkFont]}>
+              Deep Work
+            </Text>
+          </Animated.View>
+        </View>
+        <View style={styles.bottomSpace} />
+      </Screen>
     </View>
   );
 }
@@ -116,7 +111,9 @@ function ArcTick({ index, reveal, reduced }: { index: number; reveal: SharedValu
 }
 
 const styles = StyleSheet.create({
-  screen: { ...StyleSheet.absoluteFill, alignItems: 'center' },
+  screen: { alignItems: 'center', gap: 0 },
+  topSpace: { flexGrow: 3 },
+  bottomSpace: { flexGrow: 4 },
   brand: { alignItems: 'center', marginTop: ARTWORK_GAP, gap: WORDMARK_GAP },
   ring: { width: RING_SIZE, height: RING_SIZE, alignItems: 'center', justifyContent: 'center' },
   arc: { position: 'absolute', width: 4, height: 42, alignItems: 'center' },

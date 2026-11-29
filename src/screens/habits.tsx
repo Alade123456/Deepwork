@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { CloudInputReview } from '@/components/cloud-input-review';
@@ -65,7 +65,7 @@ export function HabitsScreen() {
         <Copy kind="title" header>Habits</Copy>
         <Copy color={C.mutedInk}>Small steps, kept steady.</Copy>
       </Enter>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.week}>
+      <View style={styles.week}>
         {weekDays.map((name, index) => (
           <Pressable key={name} style={[styles.day, day === index && styles.activeDay]} accessibilityRole="button"
             accessibilityLabel={days[index].toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -75,7 +75,7 @@ export function HabitsScreen() {
             <View style={[styles.dot, { backgroundColor: state.habits.some((habit) => habit.checkIns.includes(localDate(days[index]))) ? C.sun : 'transparent' }]} />
           </Pressable>
         ))}
-      </ScrollView>
+      </View>
       <Section title={title}>
         {state.habits.map((habit, index) => {
           const tint = taskCategories[habit.area];
@@ -172,7 +172,7 @@ export function AddHabitScreen() {
         {frequency === 'weekly' && (
           <View style={s.stack}>
             <Copy kind="label">On these days</Copy>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.week}>
+            <View style={styles.week}>
               {weekDays.map((day, index) => {
                 const selected = days.includes(index);
                 return <Pressable key={day} accessibilityRole="button" accessibilityLabel={day} accessibilityState={{ selected }}
@@ -181,7 +181,7 @@ export function AddHabitScreen() {
                   <Copy kind="label" color={selected ? C.surface : C.ink}>{day[0]}</Copy>
                 </Pressable>;
               })}
-            </ScrollView>
+            </View>
           </View>
         )}
       </View>
@@ -190,7 +190,7 @@ export function AddHabitScreen() {
 }
 
 const styles = StyleSheet.create({
-  week: { flexDirection: 'row', minWidth: '100%', columnGap: 4 },
+  week: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   day: { flexGrow: 1, minWidth: 48, minHeight: 56, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface, gap: 1 },
   activeDay: { backgroundColor: C.ink },
   weekPick: { minHeight: 48, borderWidth: 1, borderColor: C.hairline },

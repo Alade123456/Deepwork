@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 import { prepareAi, resetAiDiagnostics } from '@/lib/ai-service';
 import { deepWorkNative, type Account } from '@/lib/deep-work-native';
 import { newWorkspace, type Area, type PreviewState } from './deep-work-preview';
+import { useWorkspaceSync } from './workspace-sync';
 import type { TodayTask } from './today-preview';
 
 type Workspace = { account: Account | null; state: PreviewState };
@@ -14,8 +15,11 @@ type PreviewContextValue = Workspace & {
   setState: Dispatch<SetStateAction<PreviewState>>;
   enterGuest: () => Promise<void>;
   signIn: () => Promise<void>;
+  linkGuest: () => Promise<void>;
+  importGuest: () => Promise<void>;
   signOut: () => Promise<void>;
   clearData: () => Promise<void>;
+  sync: ReturnType<typeof useWorkspaceSync>;
 };
 
 const PreviewContext = createContext<PreviewContextValue | null>(null);
@@ -87,15 +91,19 @@ export function PreviewProvider({ children }: PropsWithChildren) {
       .catch(() => setStorageError(true));
   }, [activeKey, ready, storageError, workspace]);
 
+  const sync = useWorkspaceSync(activeKey, !workspace.account, ready && !storageError, workspace.state, setState, writes);
+
   async function changeAccount(resolve: () => Promise<Account | null>) {
     if (transition.current) throw new Error('AUTH_BUSY');
     transition.current = true;
+    sync.pause();
     try {
       const account = await resolve();
       if (storageKey(account) !== storageKey(current.current.account)) await load(account);
       setWorkspace((previous) => ({ ...previous, state: { ...previous.state, entered: true } }));
     } finally {
       transition.current = false;
+      sync.resume();
     }
   }
 
@@ -107,10 +115,54 @@ export function PreviewProvider({ children }: PropsWithChildren) {
   }
 
   function signIn() {
-    return changeAccount(() => deepWorkNative?.signIn() ?? Promise.reject(new Error('AUTH_UNAVAILABLE')));
+    return changeAccount(() => deepWorkNative?.signIn(false) ?? Promise.reject(new Error('AUTH_UNAVAILABLE')));
+  }
+
+  function linkGuest() {
+    return changeAccount(async () => {
+      if (current.current.account || !sync.enabled || !deepWorkNative) throw new Error('SYNC_AUTH');
+      await writes.current;
+      const state = current.current.state;
+      const account = await deepWorkNative.signIn(true);
+      const key = storageKey(account);
+      if (!(await AsyncStorage.getItem(key))) {
+        await AsyncStorage.setItem(key, JSON.stringify({ ...state, brainResume: false }));
+      }
+      const guestKey = storageKey(null) + '/sync';
+      const metadata = await AsyncStorage.getItem(guestKey);
+      if (metadata && JSON.parse(metadata).uid === account.uid) {
+        await AsyncStorage.setItem(key + '/sync', metadata);
+        await AsyncStorage.setItem(guestKey, JSON.stringify({ enabled: false }));
+      }
+      return account;
+    });
+  }
+
+  async function importGuest() {
+    if (!workspace.account) throw new Error('SYNC_AUTH');
+    await writes.current;
+    const guest = await read(null);
+    const defaults = newWorkspace();
+    setState((account) => {
+      const merged = { ...account };
+      for (const key of ['tasks', 'goals', 'habits'] as const) {
+        const existing = new Set(account[key].map(({ id }) => id));
+        Object.assign(merged, { [key]: [...account[key], ...guest[key].filter(({ id }) => !existing.has(id))] });
+      }
+      for (const key of ['notes', 'brainReview', 'taskDraft', 'habitDraft', 'answers', 'coachStep', 'reviewDraft',
+        'planned', 'planDraft', 'reflection', 'reflectionDraft', 'aiMode', 'session'] as const) {
+        if (JSON.stringify(account[key]) === JSON.stringify(defaults[key])) Object.assign(merged, { [key]: guest[key] });
+      }
+      if (!account.focusDate) {
+        merged.focusDate = guest.focusDate;
+        merged.focusTodayMs = guest.focusTodayMs;
+      }
+      return merged;
+    });
   }
 
   async function clearData() {
+    await sync.configure(false);
     await writes.current;
     await AsyncStorage.removeItem(activeKey);
     setStorageError(false);
@@ -119,7 +171,7 @@ export function PreviewProvider({ children }: PropsWithChildren) {
   }
 
   return <PreviewContext.Provider value={{
-    ...workspace, ready, storageError, setState, enterGuest, signIn, signOut: enterGuest, clearData,
+    ...workspace, ready, storageError, setState, sync, enterGuest, signIn, linkGuest, importGuest, signOut: enterGuest, clearData,
   }}>{children}</PreviewContext.Provider>;
 }
 

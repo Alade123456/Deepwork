@@ -8,23 +8,27 @@ import { Action, AreaChip, C, Check, Chip, Copy, Field, Header, Icon, IconButton
 import type { BrainReview } from '@/data/deep-work-preview';
 import { taskFromTitle, usePreview } from '@/data/preview-state';
 import { useAiAction } from '@/hooks/use-ai-action';
-import { aiService } from '@/lib/ai-service';
+import { aiService, useAiDiagnostics } from '@/lib/ai-service';
+
+import { useWindowClass } from '@/layout/window';
 
 export function BrainDumpScreen() {
+  const { isShort } = useWindowClass();
   const { failed, manual } = useLocalSearchParams<{ failed?: string; manual?: string }>();
-  const { state, setState } = usePreview();
+  const { state, setState, sync } = usePreview();
   const { busy, error, run, reviewInput, finishReview } = useAiAction();
-  const [manualTitle, setManualTitle] = useState('');
+  const { status } = useAiDiagnostics();
+  const manualTitle = state.taskDraft;
   const [adding, setAdding] = useState(manual === '1');
 
-  const findTasks = useCallback(() => {
+  const findTasks = useCallback((cloudFallback = false) => {
     if (!state.notes.trim()) return;
-    if (!state.aiMode) {
+    if (!state.aiMode && !cloudFallback) {
       router.push({ pathname: '/ai-privacy', params: { origin: 'brain' } });
       return;
     }
     const notes = state.notes;
-    void run((review) => aiService.findTasks(notes, state.aiMode, review), ({ data, source }) => {
+    void run((review) => aiService.findTasks(notes, cloudFallback ? 'hybrid' : state.aiMode, review, cloudFallback), ({ data, source }) => {
       const rows = data.map((row) => ({ ...taskFromTitle(row.title), ...row }));
       const review: BrainReview = { notes, rows, selected: rows.map((row) => row.id), source };
       setState((current) => ({ ...current, brainReview: review }));
@@ -42,19 +46,19 @@ export function BrainDumpScreen() {
   function addTask() {
     if (!manualTitle.trim()) return;
     const task = taskFromTitle(manualTitle.trim());
-    setState((current) => ({ ...current, tasks: current.tasks.some((item) => item.title.toLowerCase() === task.title.toLowerCase()) ? current.tasks : [...current.tasks, task] }));
+    setState((current) => ({ ...current, taskDraft: '', tasks: current.tasks.some((item) => item.title.toLowerCase() === task.title.toLowerCase()) ? current.tasks : [...current.tasks, task] }));
     router.dismissTo('/today');
   }
 
   return (
     <Page footer={adding
       ? <Action label="Save task" disabled={!manualTitle.trim()} onPress={addTask} />
-      : <Action icon="sparkle" label={busy ? 'Thinking' : 'Find tasks'} disabled={busy || !state.notes.trim()} onPress={findTasks} />
+      : <Action icon="sparkle" label={busy ? 'Thinking' : 'Find tasks'} disabled={busy || !state.notes.trim()} onPress={() => findTasks()} />
     } contentStyle={styles.content}>
       <Header title={adding ? 'Add task' : 'Brain dump'} close />
       {adding ? (
         <>
-          <Field label="Task name" value={manualTitle} onChangeText={setManualTitle} maxLength={120} placeholder="What needs doing?" />
+          <Field label="Task name" value={manualTitle} onChangeText={(taskDraft) => setState((current) => ({ ...current, taskDraft }))} maxLength={120} placeholder="What needs doing?" />
           <Action label="Back to notes" mode="text" onPress={() => setAdding(false)} />
         </>
       ) : (
@@ -62,21 +66,26 @@ export function BrainDumpScreen() {
           <Copy color={C.mutedInk}>Write it all down. Messy is fine.</Copy>
           <View style={styles.notesCard}>
             <Field label="Brain dump notes" value={state.notes} onChangeText={(notes) => setState((current) => ({ ...current, notes }))}
-              editable={!busy} multiline maxLength={32_000} style={styles.notes} />
+              editable={!busy} multiline maxLength={32_000} style={[styles.notes, isShort && styles.shortNotes]} />
             <Copy kind="mono" color={C.mutedInk} style={styles.characters}>{state.notes.length} characters</Copy>
           </View>
           {busy && <Shimmer height={6} />}
           {error || failed === '1' ? (
             <Notice danger title={error || 'The previous request didn’t finish. Your notes are still here.'}>
               <View style={s.wrap}>
-                <Action mode="text" label="Try again" onPress={findTasks} disabled={busy || !state.notes.trim()} />
+                <Action mode="text" label="Try again" onPress={() => findTasks()} disabled={busy || !state.notes.trim()} />
+                {status?.status === 'UNAVAILABLE' && status.cloudEnabled && status.online &&
+                  <Action mode="text" label="Review cloud option" onPress={() => findTasks(true)} disabled={busy || !state.notes.trim()} />}
+                {status?.downloadStatus === 'DOWNLOADABLE' && status.online &&
+                  <Action mode="text" label="Download model" onPress={() => router.push('/ai-diagnostics')} />}
+                <Action mode="text" label="AI diagnostics" onPress={() => router.push('/ai-diagnostics')} />
                 <Action mode="text" label="Add tasks yourself" onPress={() => setAdding(true)} />
               </View>
             </Notice>
           ) : (
             <View style={s.row}>
               <Icon name="lock" size={16} color={C.mutedInk} />
-              <Copy kind="caption" color={C.mutedInk} style={s.flex}>Your workspace stays on this phone. Hybrid asks you to review these notes before allowing cloud fallback.</Copy>
+              <Copy kind="caption" color={C.mutedInk} style={s.flex}>{sync.enabled ? 'Cloud sync includes these notes. ' : ''}Hybrid asks you to review these notes before allowing cloud AI processing.</Copy>
             </View>
           )}
           {!error && !busy && <Action label="Add a task manually" mode="text" onPress={() => setAdding(true)} />}
@@ -163,6 +172,7 @@ const styles = StyleSheet.create({
   content: { gap: 14 },
   notesCard: { backgroundColor: C.surface, borderRadius: 24, padding: 16, gap: 8 },
   notes: { minHeight: 210, textAlignVertical: 'top', paddingHorizontal: 0, borderWidth: 0 },
+  shortNotes: { minHeight: 112 },
   characters: { textAlign: 'right' },
   result: { paddingVertical: 7, paddingLeft: 4, paddingRight: 6, gap: 5 },
 });

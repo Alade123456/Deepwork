@@ -13,13 +13,16 @@ import { useAiAction } from '@/hooks/use-ai-action';
 import { aiService } from '@/lib/ai-service';
 import type { InferenceSource } from '@/lib/deep-work-native';
 
+import { ResponsiveGrid } from '@/layout/primitives';
+import { useWindowClass } from '@/layout/window';
+
 const areas: Area[] = ['Work', 'Study', 'Creative', 'Personal'];
 
 export function GoalsScreen() {
   const { state } = usePreview();
   const [filter, setFilter] = useState<Area | 'All'>('All');
   const goals = state.goals.filter((goal) => filter === 'All' || filter === goal.area);
-  const columns = [goals.filter((_, index) => index % 2 === 0), goals.filter((_, index) => index % 2 === 1)];
+  const { fontScale } = useWindowClass();
 
   return (
     <Page tab footer={<Fab label="Add goal" onPress={() => router.push('/goal/new')} />}>
@@ -33,27 +36,23 @@ export function GoalsScreen() {
             dot={area === 'All' ? undefined : taskCategories[area].dot} />
         ))}
       </View>
-      <View style={styles.columns}>
-        {columns.map((column, index) => (
-          <View key={index} style={[s.flex, s.stack]}>
-            {column.map((goal, cardIndex) => (
-              <Enter key={goal.id} index={cardIndex * 2 + index}>
-                <Pressable accessibilityRole="button" accessibilityLabel={goal.title}
-                  onPress={() => router.push({ pathname: '/goal/[id]', params: { id: goal.id } })}
-                  style={({ pressed }) => [s.card, styles.goalCard, { backgroundColor: taskCategories[goal.area].tint }, pressed && s.pressed]}>
-                  <AreaChip area={goal.area} white />
-                  <Copy kind="section">{goal.title}</Copy>
-                  {goal.id === 'demo' && <Chip label="3 days left" tint={C.sunTint} color={C.sunInk} />}
-                  <View style={styles.cardFooter}>
-                    <GoalProgress value={goal.progress} area={goal.area} size={41} />
-                    {!!goal.deadline && <Copy kind="caption" color={taskCategories[goal.area].ink}>Due {goal.deadline}</Copy>}
-                  </View>
-                </Pressable>
-              </Enter>
-            ))}
-          </View>
+      <ResponsiveGrid minimumItemWidth={144 * Math.max(1, fontScale)} maxColumns={3} gap={12} masonry>
+        {goals.map((goal, index) => (
+          <Enter key={goal.id} index={index}>
+            <Pressable accessibilityRole="button" accessibilityLabel={goal.title}
+              onPress={() => router.push({ pathname: '/goal/[id]', params: { id: goal.id } })}
+              style={({ pressed }) => [s.card, styles.goalCard, { backgroundColor: taskCategories[goal.area].tint }, pressed && s.pressed]}>
+              <AreaChip area={goal.area} white />
+              <Copy kind="section">{goal.title}</Copy>
+              {goal.id === 'demo' && <Chip label="3 days left" tint={C.sunTint} color={C.sunInk} />}
+              <View style={styles.cardFooter}>
+                <GoalProgress value={goal.progress} area={goal.area} size={41} />
+                {!!goal.deadline && <Copy kind="caption" color={taskCategories[goal.area].ink}>Due {goal.deadline}</Copy>}
+              </View>
+            </Pressable>
+          </Enter>
         ))}
-      </View>
+      </ResponsiveGrid>
       {!goals.length && <Copy color={C.mutedInk}>No goals in this area yet.</Copy>}
     </Page>
   );
@@ -66,7 +65,11 @@ export function AddGoalScreen() {
   }
 
   return (
-    <Sheet onClose={() => goBack('/goals')}>
+    <Sheet expanded onClose={() => goBack('/goals')} footer={<View style={s.tight}>
+        {state.reviewDraft && <Action label="Resume goal review" mode="text"
+        onPress={() => router.replace({ pathname: '/goal/review', params: { mode: state.reviewDraft?.source ? 'guided' : 'manual' } })} />}
+      <Action label="Cancel" mode="text" onPress={() => goBack('/goals')} />
+      </View>}>
       <Tile icon="track-changes" size={52} />
       <View style={s.tight}>
         <Copy kind="title" header>New goal</Copy>
@@ -92,9 +95,6 @@ export function AddGoalScreen() {
         </View>
         <Icon name="chevron-right" />
       </Pressable>
-      {state.reviewDraft && <Action label="Resume goal review" mode="text"
-        onPress={() => router.replace({ pathname: '/goal/review', params: { mode: state.reviewDraft?.source ? 'guided' : 'manual' } })} />}
-      <Action label="Cancel" mode="text" onPress={() => goBack('/goals')} />
     </Sheet>
   );
 }
@@ -432,7 +432,6 @@ export function GoalDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   goalCard: { minHeight: 172, justifyContent: 'space-between', padding: 14 },
   cardFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   guided: { backgroundColor: C.violetTint, borderWidth: 1.5, borderColor: C.violet },
@@ -442,7 +441,7 @@ const styles = StyleSheet.create({
   stepBar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: C.hairline },
   activeField: { borderColor: C.violet },
   endText: { textAlign: 'right' },
-  fieldRow: { minHeight: 40 },
+  fieldRow: { minHeight: 48 },
   goalHero: { backgroundColor: C.ink, borderRadius: 28, padding: 20 },
   compactCard: { minHeight: 56, paddingLeft: 4, paddingVertical: 3 },
   detailContent: { gap: 18 },
@@ -450,7 +449,7 @@ const styles = StyleSheet.create({
   goalRingBorder: { ...StyleSheet.absoluteFill },
   barTrack: { height: 8, borderRadius: 8, backgroundColor: C.sunTint, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: 8, backgroundColor: C.sun },
-  week: { flexDirection: 'row', justifyContent: 'space-around', gap: 6 },
+  week: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', gap: 6 },
   weekColumn: { alignItems: 'center', gap: 5 },
   weekTrack: { width: 12, height: 48, borderRadius: 12, overflow: 'hidden', justifyContent: 'flex-end' },
   weekFill: { width: '100%', borderRadius: 12 },

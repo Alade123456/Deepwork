@@ -9,7 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { FontAssets, SplashColors, TodayColors } from '@/constants/theme';
-import { WorkspaceErrorBoundary } from '@/components/workspace-error-boundary';
+import { ScreenErrorBoundary, WorkspaceErrorBoundary } from '@/components/workspace-error-boundary';
 import { PreviewProvider } from '@/data/preview-state';
 
 const theme = {
@@ -37,7 +37,7 @@ export default function RootLayout() {
         <PreviewProvider>
           <ThemeProvider value={theme}>
             <View style={styles.root} onLayout={() => setRootLaidOut(true)}>
-              <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: styles.body }}>
+              <Stack unstable_screenErrorBoundary={ScreenErrorBoundary} screenOptions={{ headerShown: false, animation: 'fade', contentStyle: styles.body }}>
                 <Stack.Screen name="index" options={launchOptions} />
                 <Stack.Screen name="entry" options={launchOptions} />
                 <Stack.Screen name="reflection" options={sheetOptions} />

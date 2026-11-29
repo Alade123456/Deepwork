@@ -18,7 +18,12 @@ import { useAiAction } from '@/hooks/use-ai-action';
 import { aiService } from '@/lib/ai-service';
 import type { InferenceSource } from '@/lib/deep-work-native';
 
+import { ResponsiveGrid } from '@/layout/primitives';
+import { rs } from '@/layout/metrics';
+import { useContentWidth } from '@/layout/window';
+
 export function TodayScreen() {
+  const { window } = useContentWidth();
   const { account, state, setState, storageError } = usePreview();
   const today = useLocalToday();
   const completed = state.tasks.filter((task) => task.done).length;
@@ -65,7 +70,7 @@ export function TodayScreen() {
       </Enter>
       {storageError && <Notice title="Workspace storage is unavailable" danger><Copy>Changes may be lost when you close the app.</Copy></Notice>}
       <Enter index={1} style={styles.hero}>
-        <Image accessible={false} source={images.todayHeroArt} style={styles.heroArt} />
+        <Image accessible={false} source={images.todayHeroArt} contentFit="contain" style={[styles.heroArt, { width: rs(112, window.width) }]} />
         {state.session && state.session.phase !== 'complete' ? (
           <>
             <Copy kind="caption" color={C.sun}>Focus session</Copy>
@@ -132,17 +137,19 @@ export function TodayScreen() {
         </View>}
       </Section>
 
-      <Enter index={4} style={s.row}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Brain dump" style={[s.card, s.flex, styles.shortcut, { backgroundColor: C.violetTint }]} onPress={() => router.push('/brain-dump')}>
-          <Icon name="edit-note" color={C.violetInk} />
-          <Copy kind="label">Brain dump</Copy>
-          <Copy kind="caption" color={C.violetInk}>Turn rough notes into tasks</Copy>
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Reflect" style={[s.card, s.flex, styles.shortcut, { backgroundColor: C.sunTint }]} onPress={() => router.push('/reflection')}>
-          <Icon name="bedtime" color={C.sunInk} />
-          <Copy kind="label">Reflect</Copy>
-          <Copy kind="caption" color={C.sunInk}>One minute, optional</Copy>
-        </Pressable>
+      <Enter index={4}>
+        <ResponsiveGrid minimumItemWidth={140 * Math.max(1, window.fontScale)} maxColumns={2} gap={12}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Brain dump" style={[s.card, s.flex, styles.shortcut, { backgroundColor: C.violetTint }]} onPress={() => router.push('/brain-dump')}>
+            <Icon name="edit-note" color={C.violetInk} />
+            <Copy kind="label">Brain dump</Copy>
+            <Copy kind="caption" color={C.violetInk}>Turn rough notes into tasks</Copy>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Reflect" style={[s.card, s.flex, styles.shortcut, { backgroundColor: C.sunTint }]} onPress={() => router.push('/reflection')}>
+            <Icon name="bedtime" color={C.sunInk} />
+            <Copy kind="label">Reflect</Copy>
+            <Copy kind="caption" color={C.sunInk}>One minute, optional</Copy>
+          </Pressable>
+        </ResponsiveGrid>
       </Enter>
     </Page>
   );
@@ -187,9 +194,18 @@ export function PlanScreen() {
   const date = localDate(useLocalToday());
   const plan = state.planned?.date === date ? state.planned : null;
   const tasks = state.tasks.filter((item) => !item.done || plan?.blocks.some((block) => block.taskId === item.id));
-  const [rows, setRows] = useState(() => defaultBlocks(tasks, plan?.blocks));
+  const draft = state.planDraft?.date === date ? state.planDraft : null;
+  const rows = defaultBlocks(tasks, plan?.blocks).map((row) => {
+    const edit = draft?.rows.find((item) => item.taskId === row.task.id);
+    return edit ? { ...row, ...edit } : row;
+  });
   const [editing, setEditing] = useState(manual === '1');
-  const [source, setSource] = useState<InferenceSource | undefined>(manual === '1' ? undefined : plan?.source);
+  const source = draft ? draft.source : manual === '1' ? undefined : plan?.source;
+
+  function saveDraft(nextRows: EditableBlock[], nextSource: InferenceSource | undefined) {
+    const rows = nextRows.map(({ task, start, duration, selected }) => ({ taskId: task.id, start, duration, selected }));
+    setState((current) => ({ ...current, planDraft: { date, rows, source: nextSource } }));
+  }
   const { busy, error, run, reviewInput, finishReview } = useAiAction();
   const started = useRef(false);
 
@@ -202,14 +218,13 @@ export function PlanScreen() {
     if (!inputs.length) return;
     void run((review) => aiService.planDay(inputs.map(({ title, minutes }) => ({ title, minutes })),
       state.habits.slice(0, 8).map((habit) => habit.title), state.aiMode, review), ({ data, source }) => {
-      setRows(defaultBlocks(tasks, data.map(({ taskNumber, ...block }) => ({ ...block, taskId: inputs[taskNumber - 1].id }))));
-      setSource(source);
+      saveDraft(defaultBlocks(tasks, data.map(({ taskNumber, ...block }) => ({ ...block, taskId: inputs[taskNumber - 1].id }))), source);
       setEditing(false);
     });
   }
 
   useEffect(() => {
-    if (started.current || !state.aiMode || manual === '1' || plan || !tasks.some((task) => !task.done)) return;
+    if (started.current || !state.aiMode || manual === '1' || plan || draft || !tasks.some((task) => !task.done)) return;
     started.current = true;
     generate();
   });
@@ -217,7 +232,7 @@ export function PlanScreen() {
   const blocks = approvedBlocks(rows);
   const enabled = blocks && blocks.length > 0;
   function editRow(index: number, change: Partial<EditableBlock>) {
-    setRows((previous) => previous.map((row, position) => position === index ? { ...row, ...change } : row));
+    saveDraft(rows.map((row, position) => position === index ? { ...row, ...change } : row), source);
   }
 
   return (
@@ -227,7 +242,7 @@ export function PlanScreen() {
           <Action label={editing ? 'Finish editing' : 'Edit plan'} mode="secondary" style={s.flex} onPress={() => setEditing(!editing)} />
           <Approve label="Apply plan" disabled={!enabled} onApprove={() => {
             if (!enabled) return;
-            setState((current) => ({ ...current, planned: { date, blocks, source } }));
+            setState((current) => ({ ...current, planned: { date, blocks, source }, planDraft: null }));
             router.dismissTo('/today');
           }} />
         </View>
@@ -239,7 +254,7 @@ export function PlanScreen() {
         <Shimmer height={82} />
       </View> : <>
         {error && <Notice title={error} danger>
-          <Action label="Plan manually" mode="text" onPress={() => { setSource(undefined); setEditing(true); }} />
+          <Action label="Plan manually" mode="text" onPress={() => { saveDraft(rows, undefined); setEditing(true); }} />
         </Notice>}
         {!rows.length ? <Notice title="Add a task before planning">
           <Action label="Add a task" mode="text" onPress={() => router.replace({ pathname: '/brain-dump', params: { manual: '1' } })} />
@@ -280,7 +295,13 @@ export function ReflectionScreen() {
   const close = () => goBack();
 
   return (
-    <Sheet onClose={close}>
+    <Sheet onClose={close} footer={<View style={s.row}>
+        <Action label="Skip" mode="text" style={s.flex} onPress={close} />
+        <Action label="Save reflection" style={s.flex} disabled={!draft.trim()} onPress={() => {
+          setState((current) => ({ ...current, reflection: draft.trim(), reflectionDraft: '' }));
+          close();
+        }} />
+      </View>}>
       <Tile icon="bedtime" tint={C.sunTint} color={C.sunInk} size={52} />
       <View style={s.tight}>
         <Copy kind="title" header>How did today go?</Copy>
@@ -294,21 +315,14 @@ export function ReflectionScreen() {
         setState((current) => ({ ...current, reflectionDraft: text }));
       }} placeholder={promptHints[prompt]} multiline maxLength={280} style={s.multiline} />
       <Copy kind="mono" color={C.mutedInk} style={styles.count}>{draft.length} of 280</Copy>
-      <View style={s.row}>
-        <Action label="Skip" mode="text" style={s.flex} onPress={close} />
-        <Action label="Save reflection" style={s.flex} disabled={!draft.trim()} onPress={() => {
-          setState((current) => ({ ...current, reflection: draft.trim(), reflectionDraft: '' }));
-          close();
-        }} />
-      </View>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.sunTint, alignItems: 'center', justifyContent: 'center' },
+  avatar: { minWidth: 48, minHeight: 48, borderRadius: 24, backgroundColor: C.sunTint, alignItems: 'center', justifyContent: 'center' },
   hero: { minHeight: 176, borderRadius: 32, padding: 20, gap: 9, backgroundColor: C.ink, overflow: 'hidden' },
-  heroArt: { width: 112, height: 104, position: 'absolute', top: -19, right: -22 },
+  heroArt: { aspectRatio: 112 / 104, position: 'absolute', top: -19, right: -22 },
   heroCopy: { width: '82%', maxWidth: 270 },
   heroAction: { alignSelf: 'flex-start', marginTop: 5 },
   progress: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: C.surface },
@@ -316,7 +330,7 @@ const styles = StyleSheet.create({
   rings: { width: 20, height: 140 },
   otherTasks: { borderRadius: 24, overflow: 'hidden', backgroundColor: C.surface },
   shortcut: { alignSelf: 'stretch', minHeight: 108, justifyContent: 'space-between' },
-  time: { width: 65 },
+  time: { flexBasis: '18%', flexShrink: 1 },
   count: { textAlign: 'right' },
   planContent: { gap: 12 },
 });

@@ -1,6 +1,8 @@
 import { Component, useEffect, type PropsWithChildren } from 'react';
 import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import type { ErrorBoundaryProps } from 'expo-router';
+import { usePathname } from 'expo-router';
+import { Screen } from '@/layout/screen';
 
 import { Action, C, Copy, s } from './preview-ui';
 
@@ -36,14 +38,26 @@ export class WorkspaceErrorBoundary extends Component<PropsWithChildren, { faile
     return <>
       <GlobalErrors onFatal={this.handleFatal} />
       {failed || fatal ? (
-        <SafeAreaView style={[s.flex, { backgroundColor: C.surface, justifyContent: 'center', padding: 24 }]}>
+        <Screen style={{ backgroundColor: C.surface }} contentStyle={{ justifyContent: 'center' }}>
           <View style={s.stack}>
             <Copy kind="title" header>Deep Work hit a problem</Copy>
             <Copy>{fatal ? 'Close and reopen the app to reload your workspace.' : 'Try reopening your workspace.'}</Copy>
             {!fatal && <Action label="Reopen workspace" onPress={() => this.setState({ failed: false })} />}
           </View>
-        </SafeAreaView>
+        </Screen>
       ) : this.props.children}
     </>;
   }
+}
+
+export function ScreenErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const pathname = usePathname();
+  const tab = pathname === '/today' || pathname === '/goals' || pathname === '/habits';
+  return (
+    <Screen tab={tab} style={{ backgroundColor: C.surface }} contentStyle={{ justifyContent: 'center' }}>
+      <Copy kind="title" header>Deep Work hit a problem</Copy>
+      <Copy>Try reopening your workspace.</Copy>
+      <Action label="Reopen workspace" onPress={retry} />
+    </Screen>
+  );
 }

@@ -12,6 +12,7 @@ export type FocusSession = {
   phase: 'running' | 'paused' | 'break' | 'complete';
   since: number;
   logged: boolean;
+  controller?: string;
 };
 
 export const breakDuration = 5 * 60_000;

@@ -1,6 +1,39 @@
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { withAppBuildGradle, withFinalizedMod, withGradleProperties, withProjectBuildGradle } = require('expo/config-plugins');
+
+function resolveAndroidSdkDir() {
+  const candidates = [
+    process.env.ANDROID_HOME,
+    process.env.ANDROID_SDK_ROOT,
+    ...(process.platform === 'win32'
+      ? [path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Android', 'Sdk')]
+      : process.platform === 'darwin'
+        ? [path.join(os.homedir(), 'Library', 'Android', 'sdk')]
+        : [path.join(os.homedir(), 'Android', 'Sdk'), path.join(os.homedir(), 'Android', 'sdk')]),
+  ];
+  return candidates.find((candidate) => candidate && fs.existsSync(candidate)) || null;
+}
+
+function ensureLocalProperties(platformProjectRoot, projectRoot) {
+  const filePath = path.join(platformProjectRoot, 'local.properties');
+  const existing = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : '';
+  const additions = [];
+  if (!/^\s*sdk\.dir\s*=/m.test(existing)) {
+    const sdkDir = resolveAndroidSdkDir();
+    if (sdkDir) additions.push(`sdk.dir=${sdkDir.replace(/\\/g, '/')}`);
+  }
+  if (process.platform === 'win32' && !/^\s*cmake\.dir\s*=/m.test(existing)) {
+    const cmakeDir = path.join(projectRoot, '.expo', 'deep-work-cmake-3.22.1');
+    if (fs.existsSync(path.join(cmakeDir, 'bin', 'ninja.exe'))) {
+      additions.push(`cmake.dir=${cmakeDir.replace(/\\/g, '/')}`);
+    }
+  }
+  if (additions.length === 0) return;
+  const prefix = existing && !existing.endsWith('\n') ? `${existing}\n` : existing;
+  fs.writeFileSync(filePath, `${prefix}${additions.join('\n')}\n`);
+}
 
 function replaceRequired(contents, anchor, next) {
   if (!contents.includes(anchor)) throw new Error(`Expo Android template changed at ${anchor}`);
@@ -33,6 +66,49 @@ module.exports = function withDeepWorkAndroid(config) {
     if (mod.android?.googleServicesFile && !contents.includes('com.google.gms:google-services:')) {
       contents = replaceRequired(contents, '  dependencies {', `  dependencies {
     classpath('com.google.gms:google-services:4.6.0')`);
+    }
+    if (!contents.includes('deep-work-ndk-fallback')) {
+      const expoRoot = 'apply plugin: "expo-root-project"';
+      contents = replaceRequired(contents, expoRoot, `// deep-work-ndk-fallback
+if (!rootProject.hasProperty('ndkVersion')) {
+    def resolveSdkDir = {
+        def localPropsFile = rootProject.file('local.properties')
+        if (localPropsFile.exists()) {
+            def props = new Properties()
+            localPropsFile.withInputStream { props.load(it) }
+            def dir = props.getProperty('sdk.dir')
+            if (dir && new File(dir).isDirectory()) return new File(dir)
+        }
+        def envDir = System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+        return (envDir && new File(envDir).isDirectory()) ? new File(envDir) : null
+    }
+    def sdkDir = resolveSdkDir()
+    if (sdkDir != null) {
+        def expoLibsCatalog = project.extensions.findByType(org.gradle.api.artifacts.VersionCatalogsExtension)?.find('expoLibs')?.orElse(null)
+        def defaultNdk = expoLibsCatalog?.findVersion('ndkVersion')?.orElse(null)?.requiredVersion ?: '27.1.12297006'
+        if (!new File(sdkDir, "ndk/\${defaultNdk}/source.properties").exists()) {
+            def ndkRoot = new File(sdkDir, 'ndk')
+            def installedNdks = ndkRoot.exists() ? (ndkRoot.listFiles()?.findAll {
+                it.isDirectory() && new File(it, 'source.properties').exists()
+            } ?: []) : []
+            if (!installedNdks.isEmpty()) {
+                def latest = installedNdks.max { a, b ->
+                    def pa = a.name.tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 }
+                    def pb = b.name.tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 }
+                    def len = Math.max(pa.size(), pb.size())
+                    for (int i = 0; i < len; i++) {
+                        int diff = (i < pa.size() ? pa[i] : 0) <=> (i < pb.size() ? pb[i] : 0)
+                        if (diff != 0) return diff
+                    }
+                    return a.name <=> b.name
+                }
+                rootProject.ext.ndkVersion = latest.name
+            }
+        }
+    }
+}
+
+${expoRoot}`);
     }
     if (process.platform === 'win32' && !contents.includes('deep-work-cmake-staging')) {
       const reactRoot = 'apply plugin: "com.facebook.react.rootproject"';
@@ -102,6 +178,7 @@ tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
   });
 
   return withFinalizedMod(config, ['android', (mod) => {
+    ensureLocalProperties(mod.modRequest.platformProjectRoot, mod.modRequest.projectRoot);
     const resources = path.join(mod.modRequest.platformProjectRoot, 'app', 'src', 'main', 'res');
     const drawable = path.join(resources, 'drawable');
     fs.mkdirSync(drawable, { recursive: true });

@@ -53,6 +53,11 @@ internal class DeepWorkFirebase(private val context: Context) {
     app
   }
 
+  fun guestApp(): FirebaseApp = synchronized(initializationLock) {
+    FirebaseApp.getApps(context).firstOrNull { it.name == "deep-work-guest" }
+      ?: FirebaseApp.initializeApp(context, app().options, "deep-work-guest")
+  }
+
   fun isConfigured(): Boolean = FirebaseApp.getApps(context).any { it.name == FirebaseApp.DEFAULT_APP_NAME }
 
   fun online(): Boolean {
@@ -112,7 +117,7 @@ internal class DeepWorkFirebase(private val context: Context) {
   private fun profile(user: FirebaseUser): Map<String, Any?> =
     mapOf("uid" to user.uid, "displayName" to user.displayName)
 
-  suspend fun signIn(activity: Activity): Map<String, Any?> {
+  suspend fun signIn(activity: Activity, linkGuest: Boolean): Map<String, Any?> {
     val auth = FirebaseAuth.getInstance(app())
     val resource = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
     if (resource == 0) throw DeepWorkError("AUTH_UNAVAILABLE")
@@ -127,7 +132,13 @@ internal class DeepWorkFirebase(private val context: Context) {
       credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
     ) throw DeepWorkError("AUTH_UNAVAILABLE")
     val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
-    val user = auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await().user
+    val google = GoogleAuthProvider.getCredential(token, null)
+    if (linkGuest) {
+      val guest = FirebaseAuth.getInstance(guestApp()).currentUser
+        ?: throw DeepWorkError("SYNC_AUTH")
+      if (guest.isAnonymous) guest.linkWithCredential(google).await()
+    }
+    val user = auth.signInWithCredential(google).await().user
       ?: throw DeepWorkError("AUTH_UNAVAILABLE")
     return profile(user)
   }

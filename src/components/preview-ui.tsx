@@ -2,8 +2,13 @@ import { BottomSheet, Host, RNHostView, Switch } from '@expo/ui';
 import { router, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Screen } from '@/layout/screen';
+import { ExpandedAndroidSheet } from '@/layout/expanded-sheet';
+import { SheetFrame } from '@/layout/sheet-frame';
+import { sheetWidthModifiers } from '@/layout/sheet-width';
+import { Layout } from '@/layout/metrics';
+import { useSheetSize, useWindowClass } from '@/layout/window';
 
 import { Fonts, TodayColors as C, Typography } from '@/constants/theme';
 import type { Area } from '@/data/deep-work-preview';
@@ -28,10 +33,11 @@ const type = StyleSheet.create({
   number: Typography.numeral,
 });
 
-export function Copy({ children, kind = 'body', color, style, header = false }: {
-  children: ReactNode; kind?: keyof typeof type; color?: string; style?: StyleProp<TextStyle>; header?: boolean;
+export function Copy({ children, kind = 'body', color, style, header = false, maxFontSizeMultiplier }: {
+  children: ReactNode; kind?: keyof typeof type; color?: string; style?: StyleProp<TextStyle>; header?: boolean; maxFontSizeMultiplier?: number;
 }) {
-  return <Text accessibilityRole={header ? 'header' : undefined} style={[type[kind], { color: color ?? C.ink }, style]}>{children}</Text>;
+  const scale = kind === 'number' ? Layout.fontScale.display : ['hero', 'title', 'heading', 'section'].includes(kind) ? Layout.fontScale.title : Layout.fontScale.body;
+  return <Text maxFontSizeMultiplier={maxFontSizeMultiplier ?? scale} accessibilityRole={header ? 'header' : undefined} style={[type[kind], { color: color ?? C.ink }, style]}>{children}</Text>;
 }
 
 export function goBack(fallback: Href = '/today') {
@@ -43,7 +49,7 @@ export function Header({ title, trailing, back, close = false }: {
   title: string; trailing?: ReactNode; back?: () => void; close?: boolean;
 }) {
   return (
-    <View style={s.row}>
+    <View style={[s.row, !!trailing && s.wrapping]}>
       <IconButton icon={close ? 'close' : 'arrow-back'} label={close ? 'Close' : 'Go back'} onPress={back ?? (() => goBack())} />
       <Copy kind="heading" header style={s.flex}>{title}</Copy>
       {trailing}
@@ -55,26 +61,20 @@ export function Page({ children, footer, tab = false, style, contentStyle }: Pro
   footer?: ReactNode; tab?: boolean; style?: StyleProp<ViewStyle>; contentStyle?: StyleProp<ViewStyle>;
 }>) {
   return (
-    <SafeAreaView style={[s.page, style]} edges={tab ? ['left', 'right', 'top'] : ['left', 'right', 'top', 'bottom']}>
+    <Screen tab={tab} footer={footer} style={[s.page, style]} contentStyle={contentStyle}>
       <StatusBar style="dark" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, contentStyle]}>
-        {children}
-      </ScrollView>
-      {footer && <View style={s.footer}>{footer}</View>}
-    </SafeAreaView>
+      {children}
+    </Screen>
   );
 }
 
-export function Sheet({ children, onClose }: PropsWithChildren<{ onClose: () => void }>) {
-  const { height } = useWindowDimensions();
-  const body = (
-    <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: Math.max(200, height - 84) }} contentContainerStyle={s.sheet}>
-      {children}
-    </ScrollView>
-  );
+export function Sheet({ children, footer, onClose, expanded = false }: PropsWithChildren<{ footer?: ReactNode; onClose: () => void; expanded?: boolean }>) {
+  const { width } = useSheetSize();
+  const body = <SheetFrame footer={footer}>{children}</SheetFrame>;
+  if (expanded && Platform.OS === 'android') return <ExpandedAndroidSheet width={width} onClose={onClose}>{body}</ExpandedAndroidSheet>;
   return (
     <BottomSheet isPresented onDismiss={onClose} containerColor={C.surface}
-      scrimColor="#1B183866" contentPadding={0}>
+      scrimColor="#1B183866" contentPadding={0} modifiers={sheetWidthModifiers(width)}>
       {Platform.OS === 'web' ? body : <RNHostView matchContents={{ vertical: true }}>{body}</RNHostView>}
     </BottomSheet>
   );
@@ -96,8 +96,8 @@ export function IconButton({ icon, label, onPress, tone = 'light' }: { icon: Ico
   );
 }
 
-export function Action({ label, onPress, mode = 'primary', icon, filled, disabled, style }: {
-  label: string; onPress: () => void; mode?: 'primary' | 'secondary' | 'text' | 'sun' | 'dark-secondary'; icon?: IconName; filled?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>;
+export function Action({ label, onPress, mode = 'primary', icon, filled, disabled, style, iconOnly = false }: {
+  label: string; onPress: () => void; mode?: 'primary' | 'secondary' | 'text' | 'sun' | 'dark-secondary'; icon?: IconName; filled?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; iconOnly?: boolean;
 }) {
   const fill = { primary: C.ink, secondary: C.mutedSurface, text: 'transparent', sun: C.sun, 'dark-secondary': '#302B55' }[mode];
   const color = mode === 'primary' || mode === 'dark-secondary' ? C.surface : mode === 'text' ? C.violet : C.ink;
@@ -106,7 +106,7 @@ export function Action({ label, onPress, mode = 'primary', icon, filled, disable
       android_ripple={{ color: '#8A87A23D', borderless: false }}
       style={({ pressed }) => [s.action, mode === 'text' && s.textAction, { backgroundColor: fill }, style, disabled && s.disabled, pressed && s.pressed]}>
       {icon && <Icon name={icon} color={color} filled={filled} />}
-      <Copy kind="label" color={color} style={s.actionLabel}>{label}</Copy>
+      {!iconOnly && <Copy kind="label" color={color} style={s.actionLabel}>{label}</Copy>}
     </Pressable>
   );
 }
@@ -126,7 +126,8 @@ export function Approve({ label, onApprove, disabled }: { label: string; onAppro
 }
 
 export function Fab({ label, onPress }: { label: string; onPress: () => void }) {
-  return <Action label={label} icon="add" onPress={onPress} style={s.fab} />;
+  const { isTiny, fontScale } = useWindowClass();
+  return <Action label={label} icon="add" iconOnly={isTiny || fontScale >= 1.3} onPress={onPress} style={s.fab} />;
 }
 
 export function Chip({ label, tint = C.mutedSurface, color = C.ink, icon, filled, dot, mono }: {
@@ -164,7 +165,7 @@ export function Choice({ label, selected, onPress, dot }: { label: string; selec
     <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
       style={({ pressed }) => [s.choice, selected && { backgroundColor: C.ink }, pressed && s.pressed]}>
       {dot && <View style={[s.dot, { backgroundColor: dot }]} />}
-      <Copy kind="caption" color={selected ? C.surface : C.ink}>{label}</Copy>
+      <Copy style={s.chipLabel} kind="caption" color={selected ? C.surface : C.ink}>{label}</Copy>
     </Pressable>
   );
 }
@@ -188,7 +189,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label: stri
   return (
     <View style={s.tight}>
       <Copy kind="caption">{label}</Copy>
-      <TextInput accessibilityLabel={label} placeholderTextColor={C.mutedInk} {...props} style={[s.input, style]} />
+      <TextInput maxFontSizeMultiplier={Layout.fontScale.body} accessibilityLabel={label} placeholderTextColor={C.mutedInk} {...props} style={[s.input, style]} />
     </View>
   );
 }
@@ -224,10 +225,8 @@ export function Notice({ title, children, danger = false }: PropsWithChildren<{ 
 
 export const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: C.background },
-  content: { width: '100%', maxWidth: 460, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20, gap: 28 },
-  footer: { width: '100%', maxWidth: 460, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, gap: 4 },
-  sheet: { width: '100%', maxWidth: 460, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 16 },
   flex: { flex: 1, minWidth: 0 },
+  wrapping: { flexWrap: 'wrap' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   stack: { gap: 12 },
@@ -240,7 +239,7 @@ export const s = StyleSheet.create({
   disabled: { opacity: 0.52 },
   iconButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   tile: { borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  action: { minHeight: 56, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', gap: 8, paddingHorizontal: 14, paddingVertical: 9 },
+  action: { minWidth: Layout.touchTarget, maxWidth: '100%', minHeight: Layout.actionMinHeight, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', gap: 8, paddingHorizontal: 14, paddingVertical: 9 },
   textAction: { minHeight: 48, paddingHorizontal: 4 },
   actionLabel: { textAlign: 'center', flexShrink: 1 },
   fab: { alignSelf: 'flex-end', minHeight: 52, borderRadius: 20, paddingHorizontal: 16 },
@@ -248,7 +247,7 @@ export const s = StyleSheet.create({
   chipLabel: { flexShrink: 1 },
   source: { minHeight: 48, justifyContent: 'center', flexShrink: 1 },
   dot: { width: 7, height: 7, borderRadius: 4 },
-  choice: { minHeight: 48, backgroundColor: C.surface, borderRadius: 999, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', gap: 5, flexDirection: 'row' },
+  choice: { minWidth: Layout.touchTarget, maxWidth: '100%', flexShrink: 1, minHeight: Layout.touchTarget, backgroundColor: C.surface, borderRadius: 999, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', gap: 5, flexDirection: 'row' },
   checkTarget: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   check: { width: 24, height: 24, backgroundColor: C.surface, borderColor: C.outline, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   input: { borderColor: C.outline, borderWidth: 1, borderRadius: 16, backgroundColor: C.surface, minHeight: 52, color: C.ink, fontFamily: Fonts.sansMedium, fontSize: 16, paddingHorizontal: 14, paddingVertical: 10 },

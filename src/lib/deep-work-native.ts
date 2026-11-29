@@ -45,8 +45,11 @@ type DeepWorkNative = NativeModule<{ onModelDownload: (progress: DownloadProgres
   downloadModel(): Promise<void>;
   warmUp(): Promise<void>;
   generate(task: AiTask, prompt: string, mode: InferencePath, consent: boolean): Promise<NativeResponse>;
+  workspaceSyncUid(guest: boolean): Promise<string>;
+  readWorkspaceSync(guest: boolean, uid: string): Promise<Record<string, string>>;
+  writeWorkspaceSync(guest: boolean, uid: string, records: Record<string, string>, priorTimer: string, takeover: boolean): Promise<void>;
   currentUser(): Promise<Account | null>;
-  signIn(): Promise<Account>;
+  signIn(linkGuest?: boolean): Promise<Account>;
   signOut(): Promise<void>;
 };
 

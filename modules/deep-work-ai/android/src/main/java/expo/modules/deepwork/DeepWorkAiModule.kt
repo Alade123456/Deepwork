@@ -11,6 +11,7 @@ import com.google.firebase.ai.OnDeviceExtension
 import com.google.firebase.ai.OnDeviceModelOption
 import com.google.firebase.ai.OnDeviceModelStatus
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerateObjectResponse
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.PublicPreviewAPI
 import com.google.firebase.ai.type.generationConfig
@@ -24,12 +25,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 
 internal class DeepWorkError(code: String) : CodedException(code, code, null)
 
 @OptIn(PublicPreviewAPI::class)
 class DeepWorkAiModule : Module() {
   private val firebase by lazy { DeepWorkFirebase(requireNotNull(appContext.reactContext).applicationContext) }
+  private val workspaceSync by lazy { WorkspaceSync(firebase) }
   private val inferenceLock = Mutex()
   private val downloadLock = Mutex()
   private var warmedModel: String? = null
@@ -72,10 +75,17 @@ class DeepWorkAiModule : Module() {
     AsyncFunction("generate") Coroutine { task: String, prompt: String, mode: String, consent: Boolean ->
       inferenceLock.withLock { generate(task, prompt, mode, consent) }
     }
+    AsyncFunction("workspaceSyncUid") Coroutine { guest: Boolean -> workspaceSync.uid(guest) }
+    AsyncFunction("readWorkspaceSync") Coroutine { guest: Boolean, uid: String ->
+      workspaceSync.read(guest, uid)
+    }
+    AsyncFunction("writeWorkspaceSync") Coroutine { guest: Boolean, uid: String, entries: Map<String, String>, priorTimer: String, takeover: Boolean ->
+      workspaceSync.write(guest, uid, entries, priorTimer, takeover)
+    }
     AsyncFunction("currentUser") { firebase.currentUser() }
-    AsyncFunction("signIn") Coroutine { ->
+    AsyncFunction("signIn") Coroutine { linkGuest: Boolean ->
       val activity = appContext.currentActivity ?: throw DeepWorkError("AUTH_UNAVAILABLE")
-      withContext(Dispatchers.Main) { firebase.signIn(activity) }
+      withContext(Dispatchers.Main) { firebase.signIn(activity, linkGuest) }
     }
     AsyncFunction("signOut") Coroutine { -> firebase.signOut() }
   }
@@ -88,7 +98,7 @@ class DeepWorkAiModule : Module() {
       onDeviceConfig = OnDeviceConfig(
         mode = mode,
         modelOption = option,
-        maxOutputTokens = 256,
+        maxOutputTokens = 512,
         enableThinking = false,
       ),
     )
@@ -111,16 +121,28 @@ class DeepWorkAiModule : Module() {
       listOf(OnDeviceModelOption.PREVIEW, OnDeviceModelOption.PREVIEW_FAST)
     }
     var download: Selection? = null
+    var probeFailure: Exception? = null
+    var checked = false
     for (option in options) {
       val extension = model(InferenceMode.ONLY_ON_DEVICE, option).onDeviceExtension
-        ?: throw DeepWorkError("MODEL_UNAVAILABLE")
-      val selection = Selection(option, extension, extension.checkStatus())
+        ?: continue
+      val state = try {
+        extension.checkStatus()
+      } catch (error: CancellationException) {
+        throw error
+      } catch (error: Exception) {
+        probeFailure = error
+        continue
+      }
+      checked = true
+      val selection = Selection(option, extension, state)
       when (selection.status) {
         OnDeviceModelStatus.AVAILABLE -> return LocalModels(selection, download)
         OnDeviceModelStatus.DOWNLOADABLE, OnDeviceModelStatus.DOWNLOADING -> if (download == null) download = selection
         else -> Unit
       }
     }
+    if (!checked && probeFailure != null) throw DeepWorkError(errorCode(probeFailure, InferenceMode.ONLY_ON_DEVICE))
     return LocalModels(null, download)
   }
 
@@ -202,7 +224,13 @@ class DeepWorkAiModule : Module() {
     if (mode == InferenceMode.ONLY_IN_CLOUD && !firebase.online()) throw DeepWorkError("OFFLINE")
     val models = if (mode == InferenceMode.ONLY_IN_CLOUD) null else selectModels()
     if (models != null && models.ready == null) {
-      if (mode == InferenceMode.ONLY_ON_DEVICE) throw DeepWorkError("MODEL_UNAVAILABLE")
+      if (mode == InferenceMode.ONLY_ON_DEVICE) {
+        throw DeepWorkError(when (models.download?.status) {
+          OnDeviceModelStatus.DOWNLOADING -> "MODEL_DOWNLOADING"
+          OnDeviceModelStatus.DOWNLOADABLE -> "MODEL_DOWNLOAD_REQUIRED"
+          else -> "MODEL_UNAVAILABLE"
+        })
+      }
       if (!firebase.online()) throw DeepWorkError("OFFLINE")
     }
     val selected = models?.selected
@@ -212,12 +240,12 @@ class DeepWorkAiModule : Module() {
     repeat(settings.retryMax) { attempt ->
       ensureForeground()
       try {
-        val response = when (task) {
-          "coachSuggestions" -> model.generateObject(CoachSuggestions.firebaseAISchema(), prompt).response
-          "buildGoal" -> model.generateObject(GoalProposal.firebaseAISchema(), prompt).response
-          "findTasks" -> model.generateObject(TaskSuggestions.firebaseAISchema(), prompt).response
-          "planDay" -> model.generateObject(DayProposal.firebaseAISchema(), prompt).response
-          "reflectHabits" -> model.generateObject(ReflectionSuggestion.firebaseAISchema(), prompt).response
+        val (response, text) = when (task) {
+          "coachSuggestions" -> model.generateObject(CoachSuggestions.firebaseAISchema(), prompt).bridgeResult()
+          "buildGoal" -> model.generateObject(GoalProposal.firebaseAISchema(), prompt).bridgeResult()
+          "findTasks" -> model.generateObject(TaskSuggestions.firebaseAISchema(), prompt).bridgeResult()
+          "planDay" -> model.generateObject(DayProposal.firebaseAISchema(), prompt).bridgeResult()
+          "reflectHabits" -> model.generateObject(ReflectionSuggestion.firebaseAISchema(), prompt).bridgeResult()
           else -> throw DeepWorkError("INVALID_REQUEST")
         }
         val source = when (response.inferenceSource) {
@@ -226,7 +254,7 @@ class DeepWorkAiModule : Module() {
           else -> throw DeepWorkError("INVALID_RESPONSE")
         }
         return mapOf(
-          "text" to (response.text ?: throw DeepWorkError("INVALID_RESPONSE")),
+          "text" to text,
           "inferenceSource" to source,
           "latencyMs" to (SystemClock.elapsedRealtime() - start).toDouble(),
           "mode" to when (mode) {
@@ -252,6 +280,9 @@ class DeepWorkAiModule : Module() {
     }
     throw DeepWorkError("AI_FAILED")
   }
+
+  private inline fun <reified T : Any> GenerateObjectResponse<T>.bridgeResult() =
+    response to Json.encodeToString(getObject() ?: throw DeepWorkError("INVALID_RESPONSE"))
 
   private fun errorCode(error: Exception, mode: InferenceMode): String {
     // SDK exception descriptions are inspected here and never returned to JavaScript or logged.

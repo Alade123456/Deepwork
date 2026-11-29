@@ -1,10 +1,12 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/layout/screen';
+import { Layout, fit, rs } from '@/layout/metrics';
+import { useContentWidth } from '@/layout/window';
 
 import { CheckBurst, Enter, useMotionReduced } from '@/components/preview-motion';
 import { Action, AreaChip, C, Chip, Copy, Header, Icon, IconButton, Page, Sheet, Tile, Toggle, goBack, s, type IconName } from '@/components/preview-ui';
@@ -20,7 +22,7 @@ const orb = require('@/assets/images/focus-orb.svg');
 
 export function FocusSetupScreen() {
   const { taskId, goalId } = useLocalSearchParams<{ taskId?: string; goalId?: string }>();
-  const { state, setState } = usePreview();
+  const { state, setState, sync } = usePreview();
   const [minutes, setMinutes] = useState(25);
   const [choosing, setChoosing] = useState(false);
   const [offerBreak, setOfferBreak] = useState(true);
@@ -44,14 +46,17 @@ export function FocusSetupScreen() {
       const now = Date.now();
       setState((preview) => ({
         ...preview,
-        session: { id: `focus-${now}`, target, durationMs: minutes * 60_000, offerBreak, focusedMs: 0, breakMs: 0, phase: 'running', since: now, logged: false },
+        session: { id: `focus-${now}`, target, durationMs: minutes * 60_000, offerBreak, focusedMs: 0, breakMs: 0, phase: 'running', since: now, logged: false, controller: sync.deviceId },
       }));
     }
     router.replace('/focus/session');
   }
 
   return (
-    <Sheet onClose={() => goBack()}>
+    <Sheet onClose={() => goBack()} footer={<View style={s.row}>
+        <Action mode="secondary" label="Cancel" style={s.flex} onPress={() => goBack()} />
+        <Action label={active ? 'Resume session' : 'Start focus'} icon="play-arrow" filled style={s.flex} onPress={start} />
+      </View>}>
       <Tile icon="timer" tint={C.sunTint} color={C.sunInk} size={54} />
       <Copy kind="title" header>{active ? 'Resume your session' : 'Start focus'}</Copy>
       <View style={[s.card, s.row, { backgroundColor: C.violetTint }]}>
@@ -94,10 +99,6 @@ export function FocusSetupScreen() {
           </View>
         </>
       )}
-      <View style={s.row}>
-        <Action mode="secondary" label="Cancel" style={s.flex} onPress={() => goBack()} />
-        <Action label={active ? 'Resume session' : 'Start focus'} icon="play-arrow" filled style={s.flex} onPress={start} />
-      </View>
     </Sheet>
   );
 }
@@ -115,9 +116,15 @@ function useFocusClock() {
 }
 
 export function FocusRunningScreen() {
-  const { state, setState } = usePreview();
+  const { state, setState, sync } = usePreview();
   const [now, setNow] = useFocusClock();
+  const { window, width } = useContentWidth();
+  const landscape = window.isLandscape && width >= 480;
+  const dialWidth = landscape ? Math.min(width, Layout.contentMaxWidth - 2 * Layout.margin[window.sizeClass]) * 0.45 : width;
+  const dialSize = Math.min(dialWidth || 160, fit(window.height * 0.35, { min: 144, max: 292 }));
   const session = state.session;
+  const controls = !sync.enabled || !session?.controller || session.controller === sync.deviceId;
+  const [takeoverError, setTakeoverError] = useState(false);
   const inBreak = session?.phase === 'break';
   const isPaused = session?.phase === 'paused';
   const done = session?.phase === 'complete';
@@ -127,11 +134,12 @@ export function FocusRunningScreen() {
   const breakRemaining = session ? Math.max(0, breakDuration - (now - session.since)) : 0;
 
   const change = useCallback((phase: FocusSession['phase']) => {
+    if (!controls) return;
     const at = Date.now();
     setNow(at);
     setState((current) => {
       const currentSession = current.session;
-      if (!currentSession) return current;
+      if (!currentSession || currentSession.id !== session?.id || currentSession.controller !== session.controller) return current;
       const nextFocused = focusLength(currentSession, at);
       const nextBreak = breakLength(currentSession, at);
       const log = phase === 'complete' && !currentSession.logged;
@@ -139,7 +147,7 @@ export function FocusRunningScreen() {
       return {
         ...current,
         session: {
-          ...currentSession, phase, since: at, focusedMs: nextFocused, breakMs: nextBreak, logged: currentSession.logged || log,
+          ...currentSession, controller: sync.deviceId, phase, since: at, focusedMs: nextFocused, breakMs: nextBreak, logged: currentSession.logged || log,
         },
         focusTodayMs: log ? (current.focusDate === focusDate ? current.focusTodayMs : 0) + nextFocused : current.focusTodayMs,
         focusDate: log ? focusDate : current.focusDate,
@@ -147,7 +155,7 @@ export function FocusRunningScreen() {
           ? { ...goal, focusedMs: (goal.focusedMs ?? 0) + nextFocused } : goal) : current.goals,
       };
     });
-  }, [setNow, setState]);
+  }, [controls, session, setNow, setState, sync.deviceId]);
 
   useEffect(() => {
     if (!session) return;
@@ -162,46 +170,59 @@ export function FocusRunningScreen() {
     change(remaining <= 0 ? 'complete' : 'running');
   }
 
+  const dial = (
+    <View style={styles.ringArea}>
+      <FocusRing size={dialSize}
+        ratio={inBreak ? 1 - breakRemaining / breakDuration : focused / Math.max(1, session.durationMs)}
+        time={clock(inBreak ? breakRemaining : remaining, true)}
+        paused={isPaused} inBreak={inBreak}
+      />
+    </View>
+  );
+
   return (
-    <SafeAreaView style={styles.dark}>
+    <Screen style={styles.dark} contentStyle={styles.focusPage}>
       <StatusBar style="light" />
-      <View style={styles.focusPage}>
-        <View style={styles.focusHeader}>
-          <View style={styles.minimize}><IconButton icon="keyboard-arrow-down" tone="dark" label="Minimize focus timer" onPress={() => goBack()} /></View>
-          <Copy kind="heading" header color={C.surface} style={s.center}>{session.target.title}</Copy>
-          <View style={s.row}>
-            <Chip label={session.target.area} tint="#302B55" color={C.surface} dot={taskCategories[session.target.area].dot} />
+      <View style={[styles.focusLayout, landscape && styles.landscape]}>
+        {landscape && dial}
+        <View style={[styles.focusDetails, landscape && s.flex]}>
+          <View style={styles.focusHeader}>
+            <View style={styles.minimize}><IconButton icon="keyboard-arrow-down" tone="dark" label="Minimize focus timer" onPress={() => goBack()} /></View>
+            <Copy kind="heading" header color={C.surface} style={s.center}>{session.target.title}</Copy>
+            <View style={s.row}>
+              <Chip label={session.target.area} tint="#302B55" color={C.surface} dot={taskCategories[session.target.area].dot} />
+            </View>
           </View>
+          {!landscape && dial}
+          {inBreak ? (
+            <Copy kind="mono" color={C.mutedOnDark} style={s.center}>{remaining > 0 ? 'Back to focus in' : 'Session ends in'} {Math.ceil(breakRemaining / 60_000)} min</Copy>
+          ) : (
+            <View style={styles.statsCenter}>
+              <Chip label={`Focused ${clock(focused)}`} color={C.surface} tint="#302B55" mono />
+              <Chip label={`Breaks ${clock(breaks)}`} color={C.surface} tint="#302B55" mono />
+            </View>
+          )}
+          {!controls ? (
+            <View style={styles.darkFooter}>
+              <Action label="Take over on this phone" mode="dark-secondary"
+                onPress={() => { setTakeoverError(false); void sync.takeOverTimer().catch(() => setTakeoverError(true)); }} />
+              {takeoverError && <Copy color={C.surface}>Connect to the internet and try again.</Copy>}
+            </View>
+          ) : inBreak ? (
+            <View style={[s.row, styles.darkFooter]}>
+              <Action label="Skip break" mode="dark-secondary" style={s.flex} onPress={resume} />
+              <Action label={remaining <= 0 ? 'Finish session' : 'Resume focus'} icon="play-arrow" filled mode="sun" style={s.flex} onPress={resume} />
+            </View>
+          ) : (
+            <View style={[styles.controls, styles.darkFooter]}>
+              <FocusControl icon="stop" filled label="End" onPress={() => change('complete')} />
+              <FocusControl icon={isPaused ? 'play-arrow' : 'pause'} filled label={isPaused ? 'Resume' : 'Pause'} primary onPress={() => change(isPaused ? 'running' : 'paused')} />
+              <FocusControl icon="coffee" label="Break" onPress={() => change('break')} />
+            </View>
+          )}
         </View>
-        <View style={styles.ringArea}>
-          <FocusRing
-            ratio={inBreak ? 1 - breakRemaining / breakDuration : focused / session.durationMs}
-            time={clock(inBreak ? breakRemaining : remaining, true)}
-            paused={isPaused} inBreak={inBreak}
-          />
-        </View>
-        {inBreak ? (
-          <Copy kind="mono" color={C.mutedOnDark} style={s.center}>{remaining > 0 ? 'Back to focus in' : 'Session ends in'} {Math.ceil(breakRemaining / 60_000)} min</Copy>
-        ) : (
-          <View style={styles.statsCenter}>
-            <Chip label={`Focused ${clock(focused)}`} color={C.surface} tint="#302B55" mono />
-            <Chip label={`Breaks ${clock(breaks)}`} color={C.surface} tint="#302B55" mono />
-          </View>
-        )}
-        {inBreak ? (
-          <View style={[s.row, styles.darkFooter]}>
-            <Action label="Skip break" mode="dark-secondary" style={s.flex} onPress={resume} />
-            <Action label={remaining <= 0 ? 'Finish session' : 'Resume focus'} icon="play-arrow" filled mode="sun" style={s.flex} onPress={resume} />
-          </View>
-        ) : (
-          <View style={[styles.controls, styles.darkFooter]}>
-            <FocusControl icon="stop" filled label="End" onPress={() => change('complete')} />
-            <FocusControl icon={isPaused ? 'play-arrow' : 'pause'} filled label={isPaused ? 'Resume' : 'Pause'} primary onPress={() => change(isPaused ? 'running' : 'paused')} />
-            <FocusControl icon="coffee" label="Break" onPress={() => change('break')} />
-          </View>
-        )}
       </View>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
@@ -217,9 +238,7 @@ function FocusControl({ label, icon, filled, primary, onPress }: { label: string
   );
 }
 
-function FocusRing({ ratio, time, paused, inBreak }: { ratio: number; time: string; paused: boolean; inBreak: boolean }) {
-  const { width, height } = useWindowDimensions();
-  const size = Math.min(300, width - 40, height * 0.39);
+function FocusRing({ size, ratio, time, paused, inBreak }: { size: number; ratio: number; time: string; paused: boolean; inBreak: boolean }) {
   const reduced = useMotionReduced();
   const scale = useSharedValue(1);
   const brightness = useSharedValue(1);
@@ -250,7 +269,7 @@ function FocusRing({ ratio, time, paused, inBreak }: { ratio: number; time: stri
       </Animated.View>
       <View style={styles.digits} accessible accessibilityLabel={`${inBreak ? 'Break time' : paused ? 'Paused' : 'Focus time'} remaining ${time}`}>
         {inBreak && <Copy kind="label" color={C.surface}>Break</Copy>}
-        <Copy color={C.surface} style={[Typography.timer, { fontSize: size * 0.25, lineHeight: size * 0.29 }]}>{time}</Copy>
+        <Copy maxFontSizeMultiplier={Layout.fontScale.display} color={C.surface} style={[Typography.timer, { fontSize: size * (time.length > 5 ? 0.19 : 0.23), lineHeight: size * 0.29 }]}>{time}</Copy>
         {!inBreak && <Copy kind="caption" color={C.surface}>{paused ? 'Paused' : 'remaining'}</Copy>}
       </View>
     </View>
@@ -316,6 +335,8 @@ export function FocusCompleteScreen() {
 }
 
 function CompletionBadge() {
+  const { window } = useContentWidth();
+  const size = Math.min(rs(132, window.width), Math.max(72, window.height * 0.24));
   const reduced = useMotionReduced();
   const progress = useSharedValue(reduced ? 1 : 0);
   const [celebrate, setCelebrate] = useState(false);
@@ -327,12 +348,12 @@ function CompletionBadge() {
   }, [progress, reduced]);
   const reveal = useAnimatedStyle(() => ({ opacity: progress.get(), transform: [{ scale: .94 + progress.get() * .06 }] }));
   return (
-    <View style={styles.badge} accessible={false} aria-hidden>
+    <View style={[styles.badge, { width: size }]} accessible={false} aria-hidden>
       <Animated.View style={[StyleSheet.absoluteFill, styles.badgeRing, reveal]}>
         <View style={StyleSheet.absoluteFill}>
-          <Icon name="logomark" size={132} />
+          <Icon name="logomark" size={size} />
         </View>
-        <View style={styles.badgeCore}><Icon name="check" size={53} /></View>
+        <View style={[styles.badgeCore, { width: size * 0.52 }]}><Icon name="check" size={size * 0.4} /></View>
       </Animated.View>
       <CheckBurst active={celebrate} />
     </View>
@@ -354,7 +375,10 @@ const styles = StyleSheet.create({
   preset: { flex: 1, minWidth: 63, minHeight: 57, borderRadius: 16, backgroundColor: C.mutedSurface, alignItems: 'center', justifyContent: 'center', padding: 5, gap: 2 },
   selected: { backgroundColor: C.ink },
   dark: { flex: 1, backgroundColor: midnight },
-  focusPage: { flex: 1, width: '100%', maxWidth: 460, alignSelf: 'center', padding: 20, justifyContent: 'space-between', gap: 10 },
+  focusPage: { paddingTop: 20 },
+  focusLayout: { flexGrow: 1, gap: 16 },
+  landscape: { flexDirection: 'row', alignItems: 'center' },
+  focusDetails: { flexGrow: 1, minWidth: 0, justifyContent: 'space-between', gap: 12 },
   focusHeader: { alignItems: 'center', gap: 6 },
   minimize: { alignSelf: 'flex-start' },
   ringArea: { alignItems: 'center' },
@@ -363,18 +387,18 @@ const styles = StyleSheet.create({
   tick: { width: 2.5, borderRadius: 2 },
   orb: { overflow: 'hidden', backgroundColor: C.violet },
   digits: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  statsCenter: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
+  statsCenter: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   darkFooter: { paddingVertical: 8 },
-  controls: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 22 },
+  controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'center', gap: 22 },
   control: { alignItems: 'center', gap: 7, minWidth: 56 },
   controlIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#302B55', alignItems: 'center', justifyContent: 'center' },
   controlPrimary: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.sun },
   completeContent: { gap: 23 },
   close: { alignItems: 'flex-end' },
   completeHero: { alignItems: 'center', gap: 9, paddingHorizontal: 12 },
-  badge: { width: 132, height: 132, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  badge: { aspectRatio: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   badgeRing: { alignItems: 'center', justifyContent: 'center' },
-  badgeCore: { width: 69, height: 69, borderRadius: 35, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' },
-  metrics: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-between' },
-  stat: { flex: 1, alignItems: 'center', gap: 5 },
+  badgeCore: { aspectRatio: 1, borderRadius: 999, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', justifyContent: 'space-between' },
+  stat: { flex: 1, minWidth: 72, alignItems: 'center', gap: 5 },
 });

@@ -64,6 +64,8 @@ export type PreviewState = {
   habits: Habit[];
   habitDraft: { name: string; frequency: Habit['frequency']; days: number[] };
   planned: DayPlan | null;
+  planDraft: { date: string; rows: { taskId: string; start: string; duration: string; selected: boolean }[]; source?: InferenceSource } | null;
+  taskDraft: string;
   reflection: string;
   reflectionDraft: string;
   notes: string;
@@ -86,6 +88,8 @@ export function newWorkspace(): PreviewState {
     habits: [],
     habitDraft: { name: '', frequency: 'daily', days: [] },
     planned: null,
+    planDraft: null,
+    taskDraft: '',
     reflection: '',
     reflectionDraft: '',
     notes: '',

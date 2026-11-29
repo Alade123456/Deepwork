@@ -34,9 +34,9 @@ const statusLabels = {
 };
 
 export function SettingsScreen() {
-  const { account, state, signOut, clearData } = usePreview();
+  const { account, state, signOut, clearData, sync, linkGuest, importGuest } = usePreview();
   const { status } = useAiDiagnostics();
-  const [confirm, setConfirm] = useState<'delete' | 'signout' | 'export'>();
+  const [confirm, setConfirm] = useState<'delete' | 'signout' | 'export' | 'sync' | 'link' | 'import'>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const reduced = useMotionReduced();
@@ -55,6 +55,9 @@ export function SettingsScreen() {
     setError('');
     try {
       if (confirm === 'delete') await clearData();
+      if (confirm === 'sync') await sync.configure(true);
+      if (confirm === 'link') await linkGuest();
+      if (confirm === 'import') await importGuest();
       if (confirm === 'signout') {
         await signOut();
         router.dismissTo('/today');
@@ -108,9 +111,19 @@ export function SettingsScreen() {
 
       <Section title="Sync and calendar">
         <View style={styles.group}>
-          <Row icon="cloud" title="Cloud sync" value="Unavailable in this release">
-            <Toggle label="Cloud sync" value={false} onChange={() => {}} disabled />
+          <Row icon="cloud" title="Cloud sync" value={sync.status}>
+            <Toggle label="Cloud sync" value={sync.enabled} disabled={!sync.available || busy}
+              onChange={(enabled) => {
+                if (enabled) setConfirm('sync');
+                else void sync.configure(false).catch(() => setError('Cloud sync could not be turned off. Try again.'));
+              }} />
           </Row>
+          {!account && sync.enabled && sync.status === 'Up to date' &&
+            <Row title="Link guest workspace to Google" onPress={() => setConfirm('link')} />}
+          {account && <Row title="Import guest workspace" onPress={() => setConfirm('import')} />}
+          {sync.enabled && sync.status === 'Needs attention' &&
+            <Row title="Retry cloud sync" onPress={sync.retry} />}
+          {!confirm && !!error && <Copy>{error}</Copy>}
           <Row icon="calendar-month" title="Google Calendar" value="Unavailable in this release" />
         </View>
       </Section>
@@ -123,13 +136,15 @@ export function SettingsScreen() {
       </Section>
 
       {confirm && (
-        <Notice title={confirm === 'delete' ? 'Clear this workspace?' : confirm === 'export' ? 'Share a copy of this workspace?' : 'Sign out of Google?'} danger={confirm === 'delete'}>
-          <Copy>{confirm === 'delete' ? 'Tasks, goals, habits, drafts and preferences in this local workspace will be erased.'
+        <Notice title={confirm === 'import' ? 'Import guest data into this account?' : confirm === 'link' ? 'Link this workspace to Google?' : confirm === 'sync' ? 'Turn on cloud sync?' : confirm === 'delete' ? 'Clear this workspace?' : confirm === 'export' ? 'Share a copy of this workspace?' : 'Sign out of Google?'} danger={confirm === 'delete'}>
+          <Copy>{confirm === 'import' ? 'Copy guest items and drafts from this phone into your Google workspace. Existing account items take priority.' : confirm === 'link' ? 'Link this guest workspace so you can open it on another phone. Choose a Google account you have not used with Deep Work.' : confirm === 'sync'
+            ? 'Firebase will store your workspace, including raw notes, drafts, reflections, AI preferences and the active timer. Guests need Google sign-in to access their workspace on another phone.'
+            : confirm === 'delete' ? 'Tasks, goals, habits, drafts and preferences in this local workspace will be erased.'
             : confirm === 'export' ? 'The export can include your private drafts. Choose where to send it.'
               : 'Your account workspace stays on this phone. You’ll return to your guest workspace.'}</Copy>
           <View style={s.row}>
             <Action label="Cancel" mode="text" style={s.flex} onPress={() => { setConfirm(undefined); setError(''); }} disabled={busy} />
-            <Action label={confirm === 'delete' ? 'Clear data' : confirm === 'export' ? 'Share export' : 'Sign out'}
+            <Action label={confirm === 'import' ? 'Import guest data' : confirm === 'link' ? 'Link Google' : confirm === 'sync' ? 'Turn on sync' : confirm === 'delete' ? 'Clear data' : confirm === 'export' ? 'Share export' : 'Sign out'}
               style={s.flex} onPress={confirmAction} disabled={busy} />
           </View>
           {!!error && <Copy>{error}</Copy>}
@@ -235,7 +250,10 @@ export function AiPrivacyScreen() {
   }
 
   return (
-    <Sheet onClose={() => goBack(origin === 'coach' ? '/goals' : '/today')}>
+    <Sheet onClose={() => goBack(origin === 'coach' ? '/goals' : '/today')} footer={<View style={s.tight}>
+        <Action label={choice === 'hybrid' ? 'Continue with Hybrid' : 'Continue with Device only'} onPress={() => finish(choice)} />
+      <Action label={choice === 'hybrid' ? 'Use device only' : 'Use hybrid'} mode="text" onPress={() => finish(choice === 'hybrid' ? 'device' : 'hybrid')} />
+      </View>}>
       <View style={styles.diagram}>
         <Tile icon="mobile" tint={C.sunTint} color={C.ink} size={60} />
         <Enter index={2} style={styles.dashed} />
@@ -266,8 +284,6 @@ export function AiPrivacyScreen() {
           </Pressable>
         ))}
       </View>
-      <Action label={choice === 'hybrid' ? 'Continue with Hybrid' : 'Continue with Device only'} onPress={() => finish(choice)} />
-      <Action label={choice === 'hybrid' ? 'Use device only' : 'Use hybrid'} mode="text" onPress={() => finish(choice === 'hybrid' ? 'device' : 'hybrid')} />
     </Sheet>
   );
 }

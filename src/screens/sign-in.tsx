@@ -4,8 +4,8 @@ import { Image } from 'expo-image';
 import { Link, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutRectangle } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, View, type LayoutRectangle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PreviewGoogleButton } from '@/components/preview-google-button';
 import { images } from '@/constants/images';
@@ -13,9 +13,12 @@ import { AuthColors, Fonts, Spacing, SplashColors, Typography } from '@/constant
 import { usePreview } from '@/data/preview-state';
 import { getErrorCode } from '@/lib/ai-service';
 
-const SIDE_PADDING = Spacing.four;
+import { Screen } from '@/layout/screen';
+import { Layout } from '@/layout/metrics';
+import { useContentWidth } from '@/layout/window';
+
+const ARTWORK_ASPECT_RATIO = 1075 / 1463;
 const ACTION_GAP = 12;
-const REFERENCE_ARTWORK_TOP = 58;
 
 type Intro = {
   reveal: SharedValue<number>;
@@ -44,9 +47,10 @@ export function SignInScreen({ intro }: { intro?: Intro }) {
   }));
   const artMotion = useAnimatedStyle(() => ({ opacity: reduced ? reveal.value : 0 }));
   const insets = useSafeAreaInsets();
-  const [viewportHeight, setViewportHeight] = useState<number>();
-  const artworkMaxWidth = viewportHeight === undefined ? 260 : Math.min(260, viewportHeight * 0.4);
-  const paddingTop = Math.max(Spacing.three, REFERENCE_ARTWORK_TOP - insets.top);
+  const { window, width } = useContentWidth();
+  const safeHeight = Math.max(0, window.height - insets.top - insets.bottom);
+  const artworkMaxWidth = Math.min(260, width, safeHeight * 0.43);
+  const paddingTop = Math.max(Layout.gap.standard, Math.min(34, safeHeight * 0.04));
   const headlineFont = isLoaded(Fonts.sansExtraBold) && styles.headlineFont;
   const bodyFont = isLoaded(Fonts.sansMedium) && styles.bodyFont;
   const labelFont = isLoaded(Fonts.sansBold) && styles.labelFont;
@@ -68,61 +72,59 @@ export function SignInScreen({ intro }: { intro?: Intro }) {
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen} contentStyle={[styles.content, { paddingTop }]}>
       <StatusBar style="dark" />
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop }]}
-        onLayout={({ nativeEvent }) => setViewportHeight(nativeEvent.layout.height)}>
-        <View ref={artwork} collapsable={false} style={[styles.illustration, { maxWidth: artworkMaxWidth }]}
-          onLayout={() => {
-            if (!intro) return;
-            artwork.current?.measureInWindow((x, y, width, height) => intro.onArtworkLayout({ x, y, width, height }));
-          }}>
-          <Animated.View style={[StyleSheet.absoluteFill, intro && artMotion]}>
-            <Image accessible={false} contentFit="contain" source={images.splashIllustration} style={StyleSheet.absoluteFill} />
+      <View ref={artwork} collapsable={false} style={[styles.illustration, { maxWidth: artworkMaxWidth }]}
+        onLayout={() => {
+          if (!intro) return;
+          artwork.current?.measureInWindow((x, y, width, height) => {
+            if (width > 0 && height > 0) intro.onArtworkLayout({ x, y, width, height });
+          });
+        }}>
+        <Animated.View style={[StyleSheet.absoluteFill, intro && artMotion]}>
+          <Image accessible={false} contentFit="contain" source={images.splashIllustration} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+      </View>
+
+      <View style={styles.intro}>
+        <View
+          accessible
+          accessibilityLabel="Turn big goals into focused days."
+          accessibilityRole="header">
+          <Animated.Text maxFontSizeMultiplier={Layout.fontScale.title} accessible={false} style={[styles.headline, headlineFont, headingMotion]}>
+            Turn big goals into
+          </Animated.Text>
+          <Animated.View style={[styles.highlightedLine, highlightMotion]}>
+            <View pointerEvents="none" style={styles.highlight} />
+            <Animated.Text maxFontSizeMultiplier={Layout.fontScale.title} accessible={false} style={[styles.headline, headlineFont, headingMotion]}>
+              focused days.
+            </Animated.Text>
           </Animated.View>
         </View>
+        <Animated.Text maxFontSizeMultiplier={Layout.fontScale.body} style={[styles.description, bodyFont, highlightMotion]}>
+          Plan with AI that starts on your phone, then do one thing at a time.
+        </Animated.Text>
+      </View>
 
-        <View style={styles.intro}>
-          <View
-            accessible
-            accessibilityLabel="Turn big goals into focused days."
-            accessibilityRole="header">
-            <Animated.Text accessible={false} style={[styles.headline, headlineFont, headingMotion]}>
-              Turn big goals into
-            </Animated.Text>
-            <Animated.View style={[styles.highlightedLine, highlightMotion]}>
-              <View pointerEvents="none" style={styles.highlight} />
-              <Animated.Text accessible={false} style={[styles.headline, headlineFont, headingMotion]}>
-                focused days.
-              </Animated.Text>
-            </Animated.View>
-          </View>
-          <Animated.Text style={[styles.description, bodyFont, highlightMotion]}>
-            Plan with AI that starts on your phone, then do one thing at a time.
-          </Animated.Text>
+      <Animated.View style={[styles.actions, actionsMotion]}>
+        <PreviewGoogleButton onPress={pending || !ready ? undefined : () => { void enter(true); }} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Try without an account"
+          accessibilityState={{ disabled: pending || !ready }} disabled={pending || !ready}
+          onPress={() => { void enter(false); }}
+          style={({ pressed }) => [styles.button, styles.guestButton, pressed && styles.pressed]}>
+          <Text style={[styles.label, labelFont]}>Try without an account</Text>
+        </Pressable>
+        <View style={styles.footer}>
+          <Link href="/sign-up" push style={[styles.signUpLink, labelFont]}>
+            Create an account
+          </Link>
+          <Text style={[styles.caption, bodyFont]}>
+            Signing in opens a separate local workspace.
+          </Text>
+          {!!error && <Text accessibilityLiveRegion="polite" style={[styles.caption, labelFont]}>{error}</Text>}
         </View>
-
-        <Animated.View style={[styles.actions, actionsMotion]}>
-          <PreviewGoogleButton onPress={pending || !ready ? undefined : () => { void enter(true); }} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Try without an account"
-            accessibilityState={{ disabled: pending || !ready }} disabled={pending || !ready}
-            onPress={() => { void enter(false); }}
-            style={({ pressed }) => [styles.button, styles.guestButton, pressed && styles.pressed]}>
-            <Text style={[styles.label, labelFont]}>Try without an account</Text>
-          </Pressable>
-          <View style={styles.footer}>
-            <Link href="/sign-up" push style={[styles.signUpLink, labelFont]}>
-              Create an account
-            </Link>
-            <Text style={[styles.caption, bodyFont]}>
-              Signing in opens a separate local workspace.
-            </Text>
-            {!!error && <Text accessibilityLiveRegion="polite" style={[styles.caption, labelFont]}>{error}</Text>}
-          </View>
-        </Animated.View>
-      </ScrollView>
-    </SafeAreaView>
+      </Animated.View>
+    </Screen>
   );
 }
 
@@ -134,13 +136,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'space-between',
     gap: Spacing.four,
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 460,
-    paddingHorizontal: SIDE_PADDING,
-    paddingBottom: Spacing.three,
   },
-  illustration: { alignSelf: 'center', width: '100%', aspectRatio: 1075 / 1463 },
+  illustration: { alignSelf: 'center', width: '100%', aspectRatio: ARTWORK_ASPECT_RATIO },
   intro: { gap: Spacing.three },
   headline: {
     color: SplashColors.ink,
