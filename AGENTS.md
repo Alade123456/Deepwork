@@ -7,6 +7,7 @@ You are an expert React Native, Expo, and Android engineer helping build Deep Wo
 These instructions apply throughout the project. Read applicable guidance before implementation:
 
 - [Product requirements and design](docs/PRODUCT.md)
+- [Responsive layout rules](.agents/rules/deep-work-responsive-layout.md). Read before changing any screen, component, sheet, dialog, or layout.
 - [Architecture, integrations, and privacy](docs/ENGINEERING.md)
 - [Acceptance checks and delivery](docs/VERIFICATION.md)
 - [Current status and setup](README.md)
