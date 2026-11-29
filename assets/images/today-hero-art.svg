@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="120" viewBox="0 0 136 120" fill="none">
+  <g transform="translate(16 0)"><defs>
+            <linearGradient id="auroraHero" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3B2FD0"></stop>
+              <stop offset="35%" stop-color="#8A5CF6"></stop>
+              <stop offset="70%" stop-color="#FF6FAE"></stop>
+              <stop offset="100%" stop-color="#FF9A5C"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M 70 15.2 A 46 46 0 1 1 50 15.2" stroke="url(#auroraHero)" stroke-width="12" stroke-linecap="round"></path></g>
+  <g transform="translate(0 44)"><path d="M8 1V15M1 8H15" stroke="#FFC53D" stroke-width="2.2" stroke-linecap="round"></path></g>
+</svg>

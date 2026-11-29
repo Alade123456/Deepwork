@@ -6,7 +6,7 @@ Read [AGENTS.md](../AGENTS.md) and applicable [product requirements](PRODUCT.md)
 
 Use clean, maintainable TypeScript and the smallest focused change. Inspect the implementation and configuration, follow existing patterns, separate business logic from presentation, build end to end, fix relevant lint/type errors, and verify meaningful behavior. Avoid speculative abstractions and unrelated rewrites.
 
-The intended stack is Expo, React Native, TypeScript, Expo Router, NativeWind, Zustand, AsyncStorage for suitable non-sensitive persistence, Firebase Authentication, Firebase AI Logic, Firebase App Check, and optional Firestore sync. Inspect `package.json` before changes. NativeWind, Zustand, AsyncStorage, and Firebase are not currently installed. Do not introduce or upgrade major libraries without approval; planned additions require approval before installation.
+The app uses Expo, React Native, TypeScript, Expo Router, NativeWind, AsyncStorage, and a local Android Kotlin module for Firebase Authentication, Firebase AI Logic, App Check, and Remote Config. Firestore sync is optional. Inspect `package.json` and the module's Gradle dependencies before adding or upgrading packages.
 
 ## Architecture
 
@@ -19,7 +19,7 @@ Use these responsibilities as features are implemented; do not create empty modu
 - `src/data/`: typed static content and development fixtures. Never present fixtures as real AI output.
 - `src/hooks/`: reusable interaction and feature logic.
 - `src/lib/`: Firebase configuration, authentication, AI, Calendar and persistence adapters, plus date/timer domain helpers.
-- `src/store/`: Zustand shared state for tasks, goals/milestones, habits/check-ins, active focus session, preferences, and sync state.
+- `src/data/preview-state.tsx`: Shared local state and persistence for tasks, goals, habits, active focus sessions, and preferences.
 - `src/types/`: simple, readable domain and service types.
 - `assets/`: supplied and approved assets; retain the existing root-level location.
 
@@ -71,7 +71,7 @@ Firebase AI Logic client inference is intentional. Do not route every AI request
 
 ## State, persistence, and time
 
-- Use Zustand for shared client state and local component state for temporary UI state.
+- Keep shared client state in the existing workspace provider and use local component state for temporary UI state.
 - Keep suitable persisted MVP data in AsyncStorage behind a small adapter, so storage can change without rewriting screens.
 - Use stable IDs and version persisted data. Store timestamps consistently and handle the user's timezone explicitly.
 - Base timer recovery on timestamps rather than interval counts. Preserve pause/resume semantics, record actual focused time, and never auto-complete tasks at timer end.

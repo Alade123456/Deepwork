@@ -17,7 +17,7 @@ These instructions apply throughout the project. Read applicable guidance before
 - Keep business logic separate from presentation. Avoid speculative abstractions, unnecessary wrappers, and unrelated rewrites. Refactor when repetition or complexity justifies it.
 - Prioritize native Android behavior, performance, and approved mobile layouts. Existing iOS/web scaffolding does not expand product scope.
 - Do not add features without approval. Do not introduce or upgrade major libraries without approval; inspect `package.json` and configuration first.
-- NativeWind, Zustand, AsyncStorage, and Firebase are intended dependencies, not currently installed integrations. Obtain approval before installing them.
+- NativeWind and AsyncStorage are installed. Firebase lives in the local Android Expo module. Obtain approval before introducing additional dependencies.
 - Supplied references, Markdown specifications, SVGs, and approved assets are the sole design sources of truth. Do not silently redesign screens or replace artwork with generated illustrations. Flag missing or contradictory guidance before finalizing affected UI.
 - Require approval before AI changes saved productivity data. Never present fixtures or simulated inference as real AI.
 - AI mode, cloud sync consent, and Calendar permission are separate. Signing in does not authorize data upload; sync is off by default.

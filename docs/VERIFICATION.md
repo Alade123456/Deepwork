@@ -10,7 +10,17 @@ These are acceptance criteria, not evidence that features work. Leave items unch
 - [ ] Match approved layouts, typography, spacing, colors, radii, and assets; resolve missing or contradictory guidance before finalizing affected UI.
 - [ ] Check Android system bars, keyboard, back behavior, touch targets, contrast, and focused-flow navigation.
 
-The starter currently lacks ESLint dependencies/configuration. Expo lint can attempt to install them automatically even in CI mode; obtain approval for that setup before rerunning it. A blocked lint check must be reported rather than marked passed.
+Run the configured ESLint and TypeScript checks. The release checklist records observed results separately from acceptance criteria.
+
+The cloud-review change passed the output tests, ESLint, TypeScript, Expo Android bundling, and debug and release Kotlin compilation for the native module. A local check with a stubbed Android bridge verified that Hybrid waits for approval, sends the reviewed data, and skips cloud inference after cancellation, a workspace change, a device-only choice, or a disabled cloud setting. Live inference and App Check still require a configured Firebase build and a physical Android device.
+
+Firebase shows the Android app registration and both sets of signing fingerprints in the existing Spark project. The downloaded Android config matched the package and app ID, and Gradle processed it successfully. The Android client key is restricted to the app package and the registered debug and release certificates. The initial config download preceded Google Sign-In activation and lacks the web OAuth client required by Credential Manager.
+
+The ARM64 debug APK assembled successfully with the workspace-local Ninja 1.13.1. `apksigner` verified its v2 signature and confirmed the registered debug certificate. `aapt2` confirmed `com.aladevisuals.deepwork` and version `1.0.0`. APK SHA-256 was `81AC490B12F2855BA9AF50770208E3232517ECCB211126A7674B61D3B4AEFB17`. This build used the initial Firebase config. No device appeared in ADB, so installation, inference, and sign-in were not tested.
+
+The refreshed Firebase config contains the web OAuth client and both Android signing certificate entries. The rebuilt ARM64 debug APK contains `default_web_client_id` and has SHA-256 `B5494F95EB1C7B35319F902AED3311DD2823E434C07FEA99CD6A9E02A15A0FFD`. The first live Gemini request still requires a development install with an App Check debug token. Expo Go can preview the UI, while Firebase AI Logic and App Check require Deepwork’s native module.
+
+The signed ARM64 release APK passed `apksigner` verification against the registered release certificate and contains the Google OAuth client and release App Check resources. Its SHA-256 is `B3FD41838FA24336212CB33E1E1B5B8F647F7A89BDCDB1C8DBC9666C204344AF`. Device installation, release attestation, sign-in, and Gemini inference remain unverified.
 
 ## Native AI feasibility and truthfulness
 
@@ -38,6 +48,8 @@ Mocks, fixtures, and emulator behavior may support development but do not satisf
 - [ ] Confirm AsyncStorage contains no credentials, tokens, or secrets and supported auth persistence is used.
 - [ ] Verify App Check where supported/required and Firestore rules: an owner can access permitted records, another user cannot, and unauthenticated access is denied for account-owned records.
 - [ ] Verify data export and deletion for applicable local and enabled cloud data.
+
+Use a private debug build for the Firebase network audit. Record sanitized host and path metadata when the debugger exposes it. Compare guest startup, Device only, Hybrid on-device success, Hybrid fallback, and Google sign-in with sync disabled. Keep prompt and response content, authorization headers, and App Check tokens out of the evidence. An unobserved transport path stays unverified.
 
 ## Productivity flows and persistence
 

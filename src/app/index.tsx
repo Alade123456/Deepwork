@@ -1,90 +1,55 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, View, type LayoutRectangle } from 'react-native';
+import { Easing, ReduceMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useMotionReduced } from '@/components/preview-motion';
+import { SplashView } from '@/components/splash-view';
+import { SplashColors } from '@/constants/theme';
+import { usePreview } from '@/data/preview-state';
+import { SignInScreen } from '@/screens/sign-in';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function SplashRoute() {
+  const router = useRouter();
+  const { ready: workspaceReady, account, state } = usePreview();
+  const reduced = useMotionReduced();
+  const reveal = useSharedValue(0);
+  const [ready, setReady] = useState(false);
+  const [target, setTarget] = useState<LayoutRectangle>();
+  const [layoutFallback, setLayoutFallback] = useState(false);
+  const running = useRef(false);
+  const finish = useCallback(() => router.replace(state.entered || account ? '/today' : '/entry'), [account, router, state.entered]);
+  const handleReady = useCallback(() => setReady(true), []);
+
+  useEffect(() => { router.prefetch('/entry'); }, [router]);
+
+  useEffect(() => {
+    if (!ready) return;
+    SplashScreen.hide();
+    const timer = setTimeout(() => setLayoutFallback(true), 220);
+    return () => clearTimeout(timer);
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready || !workspaceReady || (!target && !layoutFallback) || running.current) return;
+    running.current = true;
+    reveal.value = withTiming(1, {
+      duration: reduced ? 100 : 1600, easing: Easing.linear, reduceMotion: ReduceMotion.Never,
+    }, (finished) => { if (finished) scheduleOnRN(finish); });
+  }, [finish, layoutFallback, ready, reduced, reveal, target, workspaceReady]);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <View style={styles.root}>
+      <StatusBar style="dark" />
+      <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <SignInScreen intro={{ reveal, reduced, onArtworkLayout: setTarget }} />
+      </View>
+      <SplashView onReady={handleReady} reveal={reveal} target={target} reduced={reduced} />
+    </View>
   );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView className="flex-1 flex-row justify-center">
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" className="text-center">
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: SplashColors.background } });

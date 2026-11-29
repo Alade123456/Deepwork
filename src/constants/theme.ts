@@ -5,6 +5,34 @@
 
 import { Platform } from 'react-native';
 
+export const SplashColors = {
+  background: '#FFFFFF',
+  ink: '#1B1838',
+} as const;
+
+export const AuthColors = {
+  highlight: '#FFC53D',
+  link: '#4A3DF0',
+  mutedInk: '#55526F',
+} as const;
+
+export const TodayColors = {
+  background: '#F4F3F9',
+  surface: SplashColors.background,
+  ink: SplashColors.ink,
+  mutedInk: AuthColors.mutedInk,
+  mutedOnDark: '#B6B5BF',
+  outline: '#8A87A2',
+  hairline: '#DEDBEA',
+  mutedSurface: '#ECEAF4',
+  sun: AuthColors.highlight,
+  sunTint: '#FFF0BF',
+  sunInk: '#6A4700',
+  violet: AuthColors.link,
+  violetTint: '#E6E3FF',
+  violetInk: '#2A2290',
+} as const;
+
 export const Colors = {
   light: {
     text: '#000000',

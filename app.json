@@ -1,38 +1,57 @@
 {
   "expo": {
-    "name": "Deepwork",
+    "name": "Deep Work",
     "slug": "Deepwork",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/focus-ring.png",
     "scheme": "deepwork",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
+      "package": "com.aladevisuals.deepwork",
+      "allowBackup": false,
+      "versionCode": 1,
+      "permissions": ["android.permission.ACCESS_NETWORK_STATE"],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ],
+      "backgroundColor": "#FFFFFF",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/focus-ring.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": true
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/focus-ring.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/images/focus-ring.png",
+          "imageWidth": 76,
+          "android": {
+            "backgroundColor": "#FFFFFF",
+            "image": "./assets/images/focus-ring.png",
+            "imageWidth": 76
+          }
         }
-      ]
+      ],
+      [
+        "expo-status-bar",
+        {
+          "style": "dark"
+        }
+      ],
+      "expo-image",
+      "./plugins/with-deep-work-android"
     ],
     "experiments": {
       "typedRoutes": true,

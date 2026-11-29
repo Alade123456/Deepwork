@@ -5,6 +5,7 @@ node_modules/
 
 # Expo
 .expo/
+/.signing/
 dist/
 web-build/
 expo-env.d.ts
@@ -32,6 +33,18 @@ yarn-error.*
 
 # local env files
 .env*.local
+.env
+.env.*
+!.env.example
+google-services.json
+firebase-appcheck.json
+local.properties
+*.keystore
+*.credentials.json
+*service-account*.json
+*firebase-adminsdk*.json
+app-release.apk
+*.apk.sha256
 
 # typescript
 *.tsbuildinfo
@@ -41,3 +54,6 @@ example
 # generated native folders
 /ios
 /android
+/modules/*/android/build/
+/modules/*/android/.gradle/
+/modules/*/android/.cxx/

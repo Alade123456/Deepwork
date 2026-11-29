@@ -1,71 +1,52 @@
 # Deep Work
 
-Deep Work is a native Android productivity app being built for the #BuildHybridAI 2026 hackathon. It helps people turn ambitions into SMART goals, break them into daily tasks, and follow through with focused work.
+Turn rough notes and ambitious goals into focused days on Android.
 
-**Core journey:** Set a goal → clarify it with AI → approve next steps → plan today → focus → reflect.
+**Release verification is in progress.** The signed APK and public demo links will be added after the device and release tests. [Submission checklist](docs/SUBMISSION_CHECKLIST.md)
 
-The intended experience is calm, clean, and professionally designed. Genuine Firebase AI Logic hybrid inference is a core requirement.
+## Who it’s for
 
-## Current status
+Deep Work helps students and independent workers keep planning when connectivity is expensive or unreliable. Start as a guest, turn notes into actions, review a daily plan, and work through a focus session.
 
-The repository contains an Expo starter with Expo Router, TypeScript strict mode, sample screens, and starter assets. The manifest specifies Expo 58, React Native 0.88, and React 19.3. Product features and approved final designs are pending implementation.
+## How Firebase AI Logic is used
 
-NativeWind v5 RC0 is configured with Tailwind CSS v4 and the matching React Native CSS engine. Zustand, AsyncStorage, Firebase Authentication, Firebase AI Logic, App Check, and optional Firestore sync are planned; they are not installed in the current manifest. Google sign-in, Calendar publishing, local inference, cloud fallback, and offline AI have not been verified. Dependency additions require approval under [the engineering instructions](AGENTS.md).
+React Native screens call a typed service and a Kotlin Expo module. Firebase AI Logic routes Hybrid requests to the on-device model first and can fall back to cloud Gemini. Device only keeps inference on the phone. The hardening and judge scripts require proof of the actual Nano 4 model and cloud fallback from a signed Android build.
 
-## Local setup
+- The Kotlin module imports Firebase AI Logic and opens a named model with an explicit on-device configuration. [SDK import](modules/deep-work-ai/android/src/main/java/expo/modules/deepwork/DeepWorkAiModule.kt#L13) · [Model creation](modules/deep-work-ai/android/src/main/java/expo/modules/deepwork/DeepWorkAiModule.kt#L85)
+- The bridge requests structured results and reads `inferenceSource` from the SDK response. [Generation call](modules/deep-work-ai/android/src/main/java/expo/modules/deepwork/DeepWorkAiModule.kt#L204) · [Source mapping](modules/deep-work-ai/android/src/main/java/expo/modules/deepwork/DeepWorkAiModule.kt#L211) · [Schemas](modules/deep-work-ai/android/src/main/java/expo/modules/deepwork/AiResponses.kt) · [Runtime validation](src/lib/ai-output.ts)
+- [App Check, Remote Config and Auth](modules/deep-work-ai/android/src/main/java/expo/modules/deepwork/DeepWorkFirebase.kt) handle attestation, model controls, and optional Google sign-in. [Architecture and data flow](docs/ARCHITECTURE.md)
 
-Run commands from this directory (`Deepwork/`):
+## Features
 
-```bash
-npm install
-npm start
-```
+- Brain Dump with editable task suggestions and a manual task path.
+- SMART goal coaching and a separate approval step for goals, milestones, and tasks.
+- An editable day plan, timestamp-based focus sessions, habit check-ins, and reflections.
+- Separate device-local guest and account workspaces, data export and deletion, and AI diagnostics.
 
-To open the development server for Android:
+[Screenshot checklist](docs/SCREENSHOTS.md) · [Five-minute judge test](docs/TESTING_INSTRUCTIONS.md)
 
-```bash
-npm run android
-```
+## Device requirements
 
-This starts Expo for an Android target; it does not produce an installable release build. Expo Go can preview supported starter functionality but must not be assumed to support the required native AI integration.
+Android API 26 or newer and a signed Android APK. Nano 4 needs a compatible physical phone with updated AICore and an available model. Hybrid can use cloud Gemini on unsupported phones when allowed. Manual tools work without a model. [Supported devices](https://developers.google.com/ml-kit/genai/) · [AICore Developer Preview](https://developers.google.com/ml-kit/genai/aicore-dev-preview)
 
-Before implementing AI, verify official Firebase Android hybrid APIs, supported devices, native SDK requirements, and the smallest viable React Native bridge. Explain any bridge or stack adjustment before proceeding. Prove genuine local inference and permitted cloud fallback on a compatible physical Android device. Native modules unavailable in Expo Go require a development build; native integration and EAS configuration remain pending.
+## Build from source
 
-## Styling
+Use Node 22.18+, npm, JDK 17, and the Expo 58 Android toolchain.
 
-The setup follows the [NativeWind v5 installation guide](https://www.nativewind.dev/v5/getting-started/installation), using exact versions `nativewind@5.0.0-rc.0`, `react-native-css@3.1.0-rc.0`, `tailwindcss@4.1.12`, and `@tailwindcss/postcss@4.1.12`. Lightning CSS is pinned and overridden to `1.30.1`.
+1. Run `npm ci`, `npm test`, `npm run lint`, and `npx tsc --noEmit`.
+2. Set up the Android Firebase project, obtain its configuration privately, and enable the intended providers. [Firebase setup](docs/FIREBASE_SETUP.md)
+3. Run `npx expo prebuild --platform android --no-install`, then `npx expo run:android --device` for development. Use Gradle and a private release signing key for the judge APK. [Full build and signing instructions](docs/BUILD.md)
 
-`metro.config.js` wraps Expo's default configuration with `withNativewind`. `postcss.config.mjs` enables Tailwind. The root layout imports `src/global.css` and loads the bundled fonts. `nativewind-env.d.ts` supplies the v5 types and is included by `tsconfig.json`. Babel uses Expo's default preset without a custom config.
+## Privacy and limitations
 
-The starter home screen uses `className` for its outer layout and title alignment. After changing the styling configuration, restart Metro with:
+Productivity data is stored locally by workspace. Hybrid asks you to review the exact input and approve cloud fallback for each request. Signing in does not sync productivity data. AI proposals are saved when approved. [Privacy and data flow](docs/PRIVACY.md)
 
-```bash
-npx expo start --clear
-```
+The Android hybrid SDK is experimental. On-device inference needs foreground access and is subject to device support and quotas. Calendar and Firestore sync are unavailable in this candidate. [Known limitations](docs/KNOWN_LIMITATIONS.md)
 
-## Checks
+## Submission-period work and reuse
 
-```bash
-npm run lint
-npx tsc --noEmit
-```
+Deep Work’s planner, screen journeys, and Android Firebase integration were built during the 11–30 November 2026 submission window. The project uses the Expo starter, the named libraries and fonts, and Stitch and AI coding tools for design and development. [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-ESLint and the SDK-compatible Expo configuration are installed with approval. The web tab button uses the native element ref type expected by Pressable, and the web color-scheme hook uses React's hydration snapshots.
+## License
 
-Verified on Windows on 2026-11-25: lint, TypeScript checking, Tailwind utility generation, native CSS compilation, and Android/web bundle exports passed. Physical-device rendering and native inference remain unverified.
-
-## Documentation
-
-- [Project-wide engineering instructions](AGENTS.md)
-- [Product requirements, user flows, and design rules](docs/PRODUCT.md)
-- [Stitch screen PNGs and typography](designs%20systems/README.md)
-- [Architecture, privacy, persistence, and native integrations](docs/ENGINEERING.md)
-- [Acceptance checks, physical-device evidence, and delivery](docs/VERIFICATION.md)
-
-AI processing mode, optional cloud sync, and Calendar access are separate choices. Personal productivity data stays on-device by default, and AI proposals require approval before saving.
-
-## Delivery and license
-
-An installable Android build, installation/judging instructions, screenshots, a public English demo video under three minutes, and Devpost submission remain pending. Verify current official hackathon requirements before final submission; see the [delivery checklist](docs/VERIFICATION.md#hackathon-delivery).
-
-The existing [MIT license](LICENSE) retains its Expo attribution. Public repository availability and final submission readiness have not been verified.
+Deep Work’s original source is available under [Apache-2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the Expo starter, fonts, libraries, and platform terms.

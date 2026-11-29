@@ -78,7 +78,7 @@ Supplied references, Markdown specifications, SVGs, and other approved assets ar
 - Preserve supplied artwork. Do not replace it with generated illustrations or invent an unrelated visual direction.
 - Flag missing or contradictory instructions before finalizing affected UI. Never silently change approved designs.
 - The supplied splash illustration is a PNG; use its actual format. Do not treat it as an SVG unless an SVG is provided.
-- The approved illustration has not been identified in this repository. Do not assume a starter splash asset is the supplied artwork.
+- Use the supplied Deep Work illustration and focus ring in `assets/images` for the splash and sign-in experience.
 - Existing screen batches remain provisional until approved design materials establish the final structure.
 
 ## UI and navigation

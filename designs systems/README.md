@@ -14,6 +14,7 @@ The [bundled fonts and licenses](../assets/fonts/) come from the supplied archiv
 
 - [1.1 Splash](screens/1.1_splash.png)
 - [1.2 Sign In](screens/1.2_sign_in.png)
+- [1.2b Sign-up](screens/1.2b_sign_up.png)
 - [1.3 Today](screens/1.3_today.png)
 - [1.4 Plan My Day](screens/1.4_plan_my_day.png)
 - [1.5 Daily Reflection](screens/1.5_daily_reflection.png)
