@@ -1,27 +1,25 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { CloudInputReview } from '@/components/cloud-input-review';
+import { HabitRow } from '@/components/habit-row';
 import { Enter, useMotionReduced } from '@/components/preview-motion';
-import { Action, C, Check, Chip, Copy, Fab, Field, Header, Icon, Notice, Page, Section, SourceChip, Tile, goBack, s } from '@/components/preview-ui';
+import { Action, C, Copy, Fab, Field, Header, Icon, Notice, Page, Section, SourceChip, Tile, goBack, s } from '@/components/preview-ui';
+import { Fonts } from '@/constants/theme';
 import { checkInStreak, localDate, shiftDate, useLocalToday, weekday } from '@/data/dates';
 import { weekDays, type Habit } from '@/data/deep-work-preview';
+import { canCheckHabit } from '@/data/habits';
 import { usePreview } from '@/data/preview-state';
-import { taskCategories } from '@/data/today-preview';
 import { useAiAction } from '@/hooks/use-ai-action';
+import { Layout } from '@/layout/metrics';
+import { useContentWidth } from '@/layout/window';
 import { aiService } from '@/lib/ai-service';
 import type { InferenceSource } from '@/lib/deep-work-native';
 
-const habitIcons = {
-  self_improvement: 'accessibility-new',
-  menu_book: 'menu-book',
-  calendar_month: 'calendar-month',
-  draw: 'brush',
-} as const satisfies Record<Habit['icon'], string>;
-
 export function HabitsScreen() {
+  const { window } = useContentWidth();
   const { state, setState } = usePreview();
   const today = useLocalToday();
   const todayIndex = weekday(today);
@@ -32,6 +30,7 @@ export function HabitsScreen() {
   const title = day === todayIndex ? 'Today' : days[day].toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' });
   const [reflection, setReflection] = useState<{ insight: string; nextStep: string; source: InferenceSource }>();
   const { busy, error, run, reviewInput, finishReview } = useAiAction();
+  const compactWeek = !window.isTiny && window.fontScale < 1.3;
 
   function toggle(habit: Habit) {
     setState((current) => ({
@@ -65,54 +64,70 @@ export function HabitsScreen() {
         <Copy kind="title" header>Habits</Copy>
         <Copy color={C.mutedInk}>Small steps, kept steady.</Copy>
       </Enter>
-      <View style={styles.week}>
-        {weekDays.map((name, index) => (
-          <Pressable key={name} style={[styles.day, day === index && styles.activeDay]} accessibilityRole="button"
-            accessibilityLabel={days[index].toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}
-            accessibilityState={{ selected: day === index }} onPress={() => setDay(index)}>
-            <Copy kind="caption" color={day === index ? C.surface : C.mutedInk}>{name}</Copy>
-            <Copy kind="mono" color={day === index ? C.surface : C.ink}>{days[index].getDate()}</Copy>
-            <View style={[styles.dot, { backgroundColor: state.habits.some((habit) => habit.checkIns.includes(localDate(days[index]))) ? C.sun : 'transparent' }]} />
-          </Pressable>
-        ))}
-      </View>
-      <Section title={title}>
-        {state.habits.map((habit, index) => {
-          const tint = taskCategories[habit.area];
-          const streak = checkInStreak(habit.checkIns, today, habit.frequency === 'weekly');
-          const canCheck = day <= todayIndex && (habit.frequency === 'daily' || habit.days.includes(day));
+      <View style={[styles.week, compactWeek ? styles.weekSingleRow : styles.weekWrap]}>
+        {weekDays.map((name, index) => {
+          const selected = day === index;
+          const hasCheckIn = state.habits.some((habit) => habit.checkIns.includes(localDate(days[index])));
           return (
-            <Enter key={habit.id} index={index} style={[s.card, s.row, styles.row]}>
-              {canCheck && <Check checked={habit.checkIns.includes(date)} label={`Check in: ${habit.title}`} sun round onPress={() => toggle(habit)} />}
-              <Tile icon={habitIcons[habit.icon] ?? 'calendar-month'} color={tint.ink} tint={tint.tint} size={38} />
-              <View style={[s.flex, s.tight]}>
-                <Copy kind="label">{habit.title}</Copy>
-                <Enter key={streak}>
-                  <Copy kind="caption" color={C.mutedInk}>{streak}-{habit.frequency === 'daily' ? 'day' : 'week'} streak</Copy>
-                </Enter>
-                <View style={s.wrap}>
-                  <View style={styles.history}>
-                    {weekDays.map((name, i) => <Enter key={name} index={i}>
-                      <View style={[styles.dot, { backgroundColor: habit.checkIns.includes(localDate(days[i])) ? tint.dot : tint.tint }]} />
-                    </Enter>)}
-                  </View>
-                  <Chip label={habit.frequency === 'daily' ? 'Daily' : habit.days.length === 1 && habit.days[0] === 6 ? 'Weekly on Sunday' : `Weekly on ${habit.days.map((i) => weekDays[i]).join(', ')}`} />
-                </View>
-              </View>
-            </Enter>
+            <Pressable
+              key={name}
+              hitSlop={compactWeek ? { left: 3, right: 3 } : undefined}
+              style={[styles.day, compactWeek ? styles.daySingle : styles.dayWrap, selected && styles.activeDay]}
+              accessibilityRole="button"
+              accessibilityLabel={days[index].toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}
+              accessibilityState={{ selected }}
+              onPress={() => setDay(index)}>
+              <Text maxFontSizeMultiplier={Layout.fontScale.body} style={[styles.weekDayText, { color: selected ? C.mutedOnDark : C.mutedInk }]}>
+                {name}
+              </Text>
+              <Text maxFontSizeMultiplier={Layout.fontScale.body} style={[styles.weekDateText, { color: selected ? C.surface : C.ink }]}>
+                {days[index].getDate()}
+              </Text>
+              <View style={[styles.weekDot, { backgroundColor: hasCheckIn ? (selected ? C.sun : C.sunStrong) : 'transparent' }]} />
+            </Pressable>
           );
         })}
-        {!state.habits.length && <Copy color={C.mutedInk}>Add a habit you want to do regularly.</Copy>}
+      </View>
+      <Section title={title}>
+        {state.habits.length ? (
+          <View style={styles.timeline}>
+            {state.habits.map((habit, index) => (
+              <Enter key={habit.id} index={index}>
+                <HabitRow
+                  habit={habit}
+                  checked={habit.checkIns.includes(date)}
+                  canCheck={canCheckHabit(habit, day, todayIndex)}
+                  streak={checkInStreak(habit.checkIns, today, habit.frequency === 'weekly')}
+                  isFirst={index === 0}
+                  isLast={index === state.habits.length - 1}
+                  onToggle={() => toggle(habit)}
+                />
+              </Enter>
+            ))}
+          </View>
+        ) : (
+          <Enter style={[s.card, styles.emptyCard]}>
+            <View style={s.row}>
+              <Tile icon="repeat" tint={C.violetTint} color={C.violet} size={44} />
+              <View style={[s.flex, s.tight]}>
+                <Copy kind="label">No habits yet</Copy>
+                <Copy kind="caption" color={C.mutedInk}>Tap + Add habit to track a daily or weekly routine and build your streak.</Copy>
+              </View>
+            </View>
+          </Enter>
+        )}
       </Section>
       {reflection && (
-        <Enter index={4} style={[s.card, { backgroundColor: C.violetTint }]}>
-          <View style={s.row}>
-            <Icon name="sparkle" color={C.violetInk} size={18} />
-            <Copy kind="label" style={s.flex}>A short reflection</Copy>
-            <SourceChip source={reflection.source} />
+        <Enter index={4} style={styles.reflectionCard}>
+          <View style={[s.row, s.wrapping]}>
+            <Icon name="sparkle" color={C.violet} size={20} />
+            <Text maxFontSizeMultiplier={Layout.fontScale.title} style={[s.flex, styles.reflectionTitle]}>
+              A short reflection
+            </Text>
+            <SourceChip source={reflection.source} outlined />
           </View>
           <Copy color={C.violetInk}>{reflection.insight}</Copy>
-          <Copy color={C.violetInk}>{reflection.nextStep}</Copy>
+          {!!reflection.nextStep && <Copy color={C.violetInk}>{reflection.nextStep}</Copy>}
           <View style={s.row}>
             <View style={s.flex} />
             <Action label="Dismiss" mode="text" onPress={() => setReflection(undefined)} />
@@ -120,7 +135,7 @@ export function HabitsScreen() {
         </Enter>
       )}
       {!reflection && (!!state.habits.length || !!state.reflection) &&
-        <Action label={busy ? 'Thinking' : 'Reflect with AI'} mode="secondary" onPress={reflect} disabled={busy} />}
+        <Action label={busy ? 'Thinking' : 'Reflect with AI'} icon="sparkle" mode="secondary" onPress={reflect} disabled={busy} />}
       {!!error && <Notice title={error} danger>
         <Action label="Write a reflection" mode="text" onPress={() => router.push('/reflection')} />
       </Notice>}
@@ -172,11 +187,11 @@ export function AddHabitScreen() {
         {frequency === 'weekly' && (
           <View style={s.stack}>
             <Copy kind="label">On these days</Copy>
-            <View style={styles.week}>
+            <View style={styles.dayPickRow}>
               {weekDays.map((day, index) => {
                 const selected = days.includes(index);
                 return <Pressable key={day} accessibilityRole="button" accessibilityLabel={day} accessibilityState={{ selected }}
-                  style={[styles.day, styles.weekPick, selected && styles.activeDay]}
+                  style={[styles.dayPickCircle, selected && styles.activeDay]}
                   onPress={() => setDays(selected ? days.filter((item) => item !== index) : [...days, index])}>
                   <Copy kind="label" color={selected ? C.surface : C.ink}>{day[0]}</Copy>
                 </Pressable>;
@@ -190,13 +205,22 @@ export function AddHabitScreen() {
 }
 
 const styles = StyleSheet.create({
-  week: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  day: { flexGrow: 1, minWidth: 48, minHeight: 56, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface, gap: 1 },
+  week: { flexDirection: 'row' },
+  weekSingleRow: { flexWrap: 'nowrap', gap: 4 },
+  weekWrap: { flexWrap: 'wrap', gap: 6 },
+  day: { minHeight: 64, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface, gap: 4, paddingVertical: 8 },
+  daySingle: { flex: 1, minWidth: 0, paddingHorizontal: 2 },
+  dayWrap: { flexGrow: 1, minWidth: 52, paddingHorizontal: 8 },
   activeDay: { backgroundColor: C.ink },
-  weekPick: { minHeight: 48, borderWidth: 1, borderColor: C.hairline },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  row: { paddingLeft: 4, paddingVertical: 9, gap: 7 },
-  history: { flexDirection: 'row', gap: 3 },
+  weekDayText: { fontFamily: Fonts.sansBold, fontSize: 12, lineHeight: 14 },
+  weekDateText: { fontFamily: Fonts.sansBold, fontSize: 13, lineHeight: 16 },
+  weekDot: { width: 8, height: 8, borderRadius: 4 },
+  timeline: { gap: 0 },
+  emptyCard: { paddingVertical: 16 },
+  reflectionCard: { borderRadius: 32, backgroundColor: C.violetTint, padding: 20, gap: 12 },
+  reflectionTitle: { fontFamily: Fonts.sansBold, fontSize: 18, lineHeight: 23, color: C.ink },
+  dayPickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  dayPickCircle: { flexGrow: 1, minWidth: Layout.touchTarget, minHeight: Layout.touchTarget, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface, borderWidth: 1, borderColor: C.hairline },
   sticker: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', width: 108, height: 108, marginVertical: 16 },
   stickerOffset: { width: 66, height: 58, borderRadius: 15, position: 'absolute', backgroundColor: '#E3F3C4', transform: [{ translateX: 5 }, { translateY: 7 }, { rotate: '5deg' }] },
   stickerIcon: { transform: [{ rotate: '-5deg' }] },

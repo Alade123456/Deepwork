@@ -181,7 +181,11 @@ export function usePreview() {
   return context;
 }
 
-export function taskFromTitle(title: string, category: Area = 'Personal'): TodayTask {
+export function taskFromTitle(
+  title: string,
+  category: Area = 'Personal',
+  details: Pick<Partial<TodayTask>, 'minutes' | 'priority'> = {},
+): TodayTask {
   const id = 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-  return { id, title, category, done: false };
+  return { id, title, category, done: false, ...details };
 }

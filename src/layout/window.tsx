@@ -1,8 +1,8 @@
 import { createContext, useContext, type PropsWithChildren } from 'react';
-import { PixelRatio, useWindowDimensions } from 'react-native';
+import { PixelRatio, Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Layout, horizontalMargin, positiveOr, windowClass } from './metrics';
+import { Layout, horizontalMargin, positiveOr, sheetMaxHeight, windowClass } from './metrics';
 
 const NavHeightContext = createContext<number>(Layout.nav.minHeight);
 
@@ -40,9 +40,9 @@ export function useContentWidth() {
 
 export function useSheetSize() {
   const { window, safeWidth } = useContentWidth();
-  const { top } = useChrome();
+  const insets = useSafeAreaInsets();
   return {
-    maxHeight: Math.max(0, window.height * Layout.sheetHeightRatio - top),
+    maxHeight: sheetMaxHeight(window.height, insets.top, insets.bottom, Platform.OS === 'android'),
     width: Math.min(Layout.sheetMaxWidth, safeWidth),
   };
 }

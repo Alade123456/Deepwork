@@ -5,19 +5,23 @@ import { CheckBurst } from '@/components/preview-motion';
 import { Fonts, Spacing, TodayColors } from '@/constants/theme';
 import { taskCategories, type TodayTask } from '@/data/today-preview';
 import { Icon } from '@/icons/Icon';
+import { Layout } from '@/layout/metrics';
 
 export function TodayTaskRow({
   task,
   divider,
+  priority,
   onToggle,
   onFocus,
 }: {
   task: TodayTask;
   divider?: boolean;
+  priority?: boolean;
   onToggle: (taskId: string) => void;
   onFocus?: (taskId: string) => void;
 }) {
   const category = taskCategories[task.category];
+  const isPriority = priority ?? Boolean(task.priority);
   const labelFont = isLoaded(Fonts.sansBold) && styles.labelFont;
   const monoFont = isLoaded(Fonts.monoBold) && styles.monoFont;
 
@@ -25,12 +29,13 @@ export function TodayTaskRow({
     <View
       style={[
         styles.row,
-        task.priority && [styles.priority, { backgroundColor: category.tint }],
+        isPriority && [styles.priority, { backgroundColor: category.tint }],
         divider && styles.divider,
       ]}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={task.title}
+        accessibilityState={{ checked: task.done }}
         aria-checked={task.done}
         onPress={() => onToggle(task.id)}
         style={({ pressed }) => [styles.touchTarget, pressed && styles.pressed]}>
@@ -43,28 +48,40 @@ export function TodayTaskRow({
       </Pressable>
 
       <View style={styles.details}>
-        <Text style={[styles.title, labelFont, task.done && styles.completed]}>{task.title}</Text>
+        <Text
+          maxFontSizeMultiplier={Layout.fontScale.title}
+          style={[styles.title, labelFont, task.done && styles.completed]}>
+          {task.title}
+        </Text>
         <View style={styles.chips}>
-          <View style={[styles.chip, { backgroundColor: task.priority ? TodayColors.surface : category.tint }]}>
+          <View style={[styles.chip, { backgroundColor: isPriority ? TodayColors.surface : category.tint }]}>
             <View style={[styles.dot, { backgroundColor: category.dot }]} />
-            <Text style={[styles.chipLabel, labelFont, { color: category.ink }]}>{task.category}</Text>
+            <Text
+              maxFontSizeMultiplier={Layout.fontScale.body}
+              style={[styles.chipLabel, labelFont, { color: category.ink }]}>
+              {task.category}
+            </Text>
           </View>
           {task.minutes !== undefined && (
-            <View style={[styles.chip, task.priority && styles.priorityMinutes]}>
-              <Text style={[styles.chipLabel, styles.minutes, monoFont]}>{task.minutes} min</Text>
+            <View style={[styles.chip, isPriority && styles.priorityMinutes]}>
+              <Text
+                maxFontSizeMultiplier={Layout.fontScale.body}
+                style={[styles.chipLabel, styles.minutes, monoFont]}>
+                {task.minutes} min
+              </Text>
             </View>
           )}
         </View>
       </View>
 
-      {onFocus && task.priority && task.minutes !== undefined && (
+      {onFocus && isPriority && !task.done && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Start focus on ${task.title}`}
           onPress={() => onFocus(task.id)}
-          style={styles.touchTarget}>
+          style={({ pressed }) => [styles.touchTarget, pressed && styles.pressed]}>
           <View style={styles.focus}>
-            <Icon name="play-arrow" filled size={20} color={TodayColors.surface} />
+            <Icon name="play-arrow" filled size={22} color={TodayColors.surface} />
           </View>
         </Pressable>
       )}
@@ -74,18 +91,18 @@ export function TodayTaskRow({
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 84,
+    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingLeft: Spacing.two,
-    paddingRight: 12,
+    paddingRight: Spacing.three,
     paddingVertical: Spacing.three,
     backgroundColor: TodayColors.surface,
   },
   priority: { borderRadius: 24 },
   divider: { borderTopWidth: 1, borderTopColor: TodayColors.hairline },
-  touchTarget: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  touchTarget: { width: Layout.touchTarget, height: Layout.touchTarget, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.72 },
   check: {
     width: 28,
@@ -99,7 +116,7 @@ const styles = StyleSheet.create({
   },
   checked: { backgroundColor: TodayColors.sun, borderColor: TodayColors.sun },
   details: { flex: 1, minWidth: 0, gap: 6 },
-  title: { color: TodayColors.ink, fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  title: { color: TodayColors.ink, fontSize: 16, lineHeight: 21, fontWeight: '700' },
   completed: { color: TodayColors.mutedInk, textDecorationLine: 'line-through' },
   labelFont: { fontFamily: Fonts.sansBold, fontWeight: 'normal' },
   monoFont: { fontFamily: Fonts.monoBold, fontWeight: 'normal' },

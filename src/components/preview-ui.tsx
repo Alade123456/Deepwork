@@ -68,7 +68,7 @@ export function Page({ children, footer, tab = false, style, contentStyle }: Pro
   );
 }
 
-export function Sheet({ children, footer, onClose, expanded = false }: PropsWithChildren<{ footer?: ReactNode; onClose: () => void; expanded?: boolean }>) {
+export function Sheet({ children, footer, onClose, expanded = true }: PropsWithChildren<{ footer?: ReactNode; onClose: () => void; expanded?: boolean }>) {
   const { width } = useSheetSize();
   const body = <SheetFrame footer={footer}>{children}</SheetFrame>;
   if (expanded && Platform.OS === 'android') return <ExpandedAndroidSheet width={width} onClose={onClose}>{body}</ExpandedAndroidSheet>;
@@ -130,11 +130,11 @@ export function Fab({ label, onPress }: { label: string; onPress: () => void }) 
   return <Action label={label} icon="add" iconOnly={isTiny || fontScale >= 1.3} onPress={onPress} style={s.fab} />;
 }
 
-export function Chip({ label, tint = C.mutedSurface, color = C.ink, icon, filled, dot, mono }: {
-  label: string; tint?: string; color?: string; icon?: IconName; filled?: boolean; dot?: string; mono?: boolean;
+export function Chip({ label, tint = C.mutedSurface, color = C.ink, icon, filled, dot, mono, style }: {
+  label: string; tint?: string; color?: string; icon?: IconName; filled?: boolean; dot?: string; mono?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <View style={[s.chip, { backgroundColor: tint }]}>
+    <View style={[s.chip, { backgroundColor: tint }, style]}>
       {dot && <View style={[s.dot, { backgroundColor: dot }]} />}
       {icon && <Icon name={icon} color={color} size={14} filled={filled} />}
       <Copy kind={mono ? 'mono' : 'caption'} color={color} style={s.chipLabel}>{label}</Copy>
@@ -147,7 +147,7 @@ export function AreaChip({ area, white }: { area: Area; white?: boolean }) {
   return <Chip label={area} tint={white ? C.surface : color.tint} color={color.ink} dot={color.dot} />;
 }
 
-export function SourceChip({ source }: { source: InferenceSource }) {
+export function SourceChip({ source, outlined = false }: { source: InferenceSource; outlined?: boolean }) {
   const [open, setOpen] = useState(false);
   const cloud = source === 'IN_CLOUD';
   return (
@@ -155,7 +155,8 @@ export function SourceChip({ source }: { source: InferenceSource }) {
       accessibilityHint={cloud ? 'This request was processed by cloud Gemini.' : 'This request was processed on this phone.'}
       onPress={() => setOpen(!open)} style={s.source}>
       <Chip label={open ? (cloud ? 'Processed by cloud Gemini' : 'Processed on this phone') : sourceLabel(source)}
-        color={cloud ? C.violetInk : C.ink} tint={cloud ? C.violetTint : C.surface} icon={cloud ? 'cloud' : 'mobile'} />
+        color={cloud ? C.violetInk : C.ink} tint={cloud ? C.violetTint : C.surface} icon={cloud ? 'cloud' : 'mobile'}
+        style={outlined && !cloud ? { borderWidth: 1, borderColor: C.outline } : undefined} />
     </Pressable>
   );
 }

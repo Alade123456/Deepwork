@@ -33,7 +33,7 @@ export type Habit = {
   id: string;
   title: string;
   area: Area;
-  icon: 'self_improvement' | 'menu_book' | 'calendar_month' | 'draw';
+  icon: 'self_improvement' | 'menu_book' | 'calendar_month' | 'fact_check' | 'draw';
   frequency: 'daily' | 'weekly';
   days: number[];
   checkIns: string[];

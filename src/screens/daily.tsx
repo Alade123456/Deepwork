@@ -8,18 +8,21 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { Enter, Shimmer, useMotionReduced } from '@/components/preview-motion';
 import { Action, Approve, C, Check, Chip, Choice, Copy, Field, Header, Icon, Notice, Page, Section, Sheet, SourceChip, Tile, goBack, s } from '@/components/preview-ui';
+import { SwipeToDeleteCard, TaskUndoBar } from '@/components/swipe-delete-card';
 import { TodayTaskRow } from '@/components/today-task-row';
 import { images } from '@/constants/images';
+import { Fonts } from '@/constants/theme';
 import { blockTime, localDate, useLocalToday } from '@/data/dates';
 import type { PlanBlock } from '@/data/deep-work-preview';
 import { usePreview } from '@/data/preview-state';
-import { taskCategories, type TodayTask } from '@/data/today-preview';
+import { formatTodayDate, greetingForHour, selectTodayTasks, taskCategories, toggleTodayTask, type TodayTask } from '@/data/today-preview';
 import { useAiAction } from '@/hooks/use-ai-action';
+import { useTaskDelete } from '@/hooks/use-task-delete';
 import { aiService } from '@/lib/ai-service';
 import type { InferenceSource } from '@/lib/deep-work-native';
 
 import { ResponsiveGrid } from '@/layout/primitives';
-import { rs } from '@/layout/metrics';
+import { Layout, rs } from '@/layout/metrics';
 import { useContentWidth } from '@/layout/window';
 
 export function TodayScreen() {
@@ -43,29 +46,28 @@ export function TodayScreen() {
     return task ? [{ ...block, task }] : [];
   }) ?? [];
   const next = focusBlocks.find((block) => !block.task.done);
-  const priorities = [
-    ...state.tasks.filter((task) => !task.done && task.priority),
-    ...state.tasks.filter((task) => !task.done && !task.priority),
-  ].slice(0, 3);
-  const otherTasks = state.tasks.filter((task) => !priorities.includes(task));
+  const { priorities, otherTasks } = selectTodayTasks(state.tasks);
   const firstName = account?.displayName?.trim().split(/\s+/)[0];
 
   const startFocus = (taskId: string) => router.push({ pathname: '/focus/setup', params: { taskId } });
   const addTask = () => router.push({ pathname: '/brain-dump', params: { manual: '1' } });
-  const toggleTask = (id: string) => setState((current) => ({
+  const toggleTask = (id: string, inTopThree = false) => setState((current) => ({
     ...current,
-    tasks: current.tasks.map((task) => task.id === id ? { ...task, done: !task.done } : task),
+    tasks: toggleTodayTask(current.tasks, id, inTopThree),
   }));
+  const { deleted, deleteTask, undoDelete, dismissUndo } = useTaskDelete();
 
   return (
-    <Page tab>
+    <Page tab footer={deleted && <TaskUndoBar title={deleted.task.title} onUndo={undoDelete} onDismiss={dismissUndo} />}>
       <Enter style={s.row}>
         <View style={[s.flex, s.tight]}>
-          <Copy color={C.mutedInk}>{today.toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' })}</Copy>
-          <Copy kind="title" header>{firstName ? 'Hello, ' + firstName : 'Today'}</Copy>
+          <Copy color={C.mutedInk}>{formatTodayDate(today)}</Copy>
+          <Copy kind="title" header>{greetingForHour(today.getHours(), firstName)}</Copy>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open settings" style={styles.avatar} onPress={() => router.push('/settings')}>
-          {firstName ? <Copy kind="label">{firstName[0].toUpperCase()}</Copy> : <Icon name="settings" />}
+        <Pressable accessibilityRole="button" accessibilityLabel="Open settings" style={styles.avatarTouch} onPress={() => router.push('/settings')}>
+          <View style={styles.avatar}>
+            {firstName ? <Copy kind="heading" style={styles.avatarInitial}>{firstName[0].toUpperCase()}</Copy> : <Icon name="settings" />}
+          </View>
         </Pressable>
       </Enter>
       {storageError && <Notice title="Workspace storage is unavailable" danger><Copy>Changes may be lost when you close the app.</Copy></Notice>}
@@ -86,12 +88,10 @@ export function TodayScreen() {
           </>
         ) : (
           <>
-            <Copy kind="heading" color={C.surface} style={styles.heroCopy}>{plan ? 'Today is planned' : 'Plan your day'}</Copy>
-            <Copy color={C.mutedOnDark} style={styles.heroCopy}>Build a schedule from your tasks. You can review it before applying.</Copy>
+            <Copy kind="heading" color={C.surface} style={styles.heroCopy}>{plan ? 'Today is planned' : 'Plan your day in one tap'}</Copy>
+            <Copy color={C.mutedOnDark} style={styles.heroCopy}>A realistic schedule from your tasks, habits and free time. You review it first.</Copy>
             <Action icon="sparkle" label={plan ? 'Review plan' : 'Plan my day'} mode="sun" style={styles.heroAction}
               onPress={() => plan || state.aiMode ? router.push('/plan') : router.push({ pathname: '/ai-privacy', params: { origin: 'plan' } })} />
-            {!plan && <Action label="Plan manually" mode="dark-secondary" style={styles.heroAction}
-              onPress={() => router.push({ pathname: '/plan', params: { manual: '1' } })} />}
           </>
         )}
       </Enter>
@@ -110,9 +110,21 @@ export function TodayScreen() {
           </View>
         }>
           {priorities.map((task, index) => <Enter key={task.id} index={index}>
-            <TodayTaskRow task={task} onToggle={toggleTask} onFocus={startFocus} />
+            <SwipeToDeleteCard radius={24} label={task.title} onDelete={() => deleteTask(task.id)}>
+              <TodayTaskRow task={task} priority onToggle={(id) => toggleTask(id, true)} onFocus={startFocus} />
+            </SwipeToDeleteCard>
           </Enter>)}
           {!priorities.length && <Copy color={C.mutedInk}>{state.tasks.length ? 'All tasks are complete.' : 'Add a task to get started.'}</Copy>}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Your plan for today"
+            onPress={() => router.push('/plan')}
+            style={({ pressed }) => [styles.planLink, pressed && s.pressed]}>
+            <Copy kind="caption" color={C.ink} style={styles.planLinkText}>Your plan for today</Copy>
+            <View style={styles.forwardArrow}>
+              <Icon name="arrow-back" size={18} color={C.ink} />
+            </View>
+          </Pressable>
         </Section>
       </Enter>
 
@@ -132,22 +144,29 @@ export function TodayScreen() {
       </Enter>}
       <Section title="Other tasks" action={<Action label="Add task" mode="text" onPress={addTask} />}>
         {!!otherTasks.length && <View style={styles.otherTasks}>
-          {otherTasks.map((task, index) => <TodayTaskRow key={task.id} task={task} divider={index > 0} onToggle={toggleTask}
-            onFocus={task.done ? undefined : startFocus} />)}
+          {otherTasks.map((task, index) => (
+            <SwipeToDeleteCard key={task.id} radius={0} label={task.title} onDelete={() => deleteTask(task.id)}>
+              <TodayTaskRow task={task} divider={index > 0} onToggle={(id) => toggleTask(id, false)} />
+            </SwipeToDeleteCard>
+          ))}
         </View>}
       </Section>
 
       <Enter index={4}>
-        <ResponsiveGrid minimumItemWidth={140 * Math.max(1, window.fontScale)} maxColumns={2} gap={12}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Brain dump" style={[s.card, s.flex, styles.shortcut, { backgroundColor: C.violetTint }]} onPress={() => router.push('/brain-dump')}>
-            <Icon name="edit-note" color={C.violetInk} />
-            <Copy kind="label">Brain dump</Copy>
-            <Copy kind="caption" color={C.violetInk}>Turn rough notes into tasks</Copy>
+        <ResponsiveGrid minimumItemWidth={128 * Math.max(1, window.fontScale)} maxColumns={2} gap={12}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Brain dump" style={[s.card, styles.shortcut, { backgroundColor: C.violetTint }]} onPress={() => router.push('/brain-dump')}>
+            <Icon name="edit-note" color={C.violet} />
+            <View style={s.tight}>
+              <Copy kind="heading" style={styles.toolTitle}>Brain dump</Copy>
+              <Copy kind="caption" color={C.violetInk}>Turn rough notes into tasks</Copy>
+            </View>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Reflect" style={[s.card, s.flex, styles.shortcut, { backgroundColor: C.sunTint }]} onPress={() => router.push('/reflection')}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Reflect" style={[s.card, styles.shortcut, { backgroundColor: C.sunTint }]} onPress={() => router.push('/reflection')}>
             <Icon name="bedtime" color={C.sunInk} />
-            <Copy kind="label">Reflect</Copy>
-            <Copy kind="caption" color={C.sunInk}>One minute, optional</Copy>
+            <View style={s.tight}>
+              <Copy kind="heading" style={styles.toolTitle}>Reflect</Copy>
+              <Copy kind="caption" color={C.sunInk}>One minute, optional</Copy>
+            </View>
           </Pressable>
         </ResponsiveGrid>
       </Enter>
@@ -320,16 +339,22 @@ export function ReflectionScreen() {
 }
 
 const styles = StyleSheet.create({
-  avatar: { minWidth: 48, minHeight: 48, borderRadius: 24, backgroundColor: C.sunTint, alignItems: 'center', justifyContent: 'center' },
+  avatarTouch: { width: Layout.touchTarget, height: Layout.touchTarget, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.sunTint, alignItems: 'center', justifyContent: 'center' },
+  avatarInitial: { fontSize: 18, lineHeight: 22 },
   hero: { minHeight: 176, borderRadius: 32, padding: 20, gap: 9, backgroundColor: C.ink, overflow: 'hidden' },
   heroArt: { aspectRatio: 112 / 104, position: 'absolute', top: -19, right: -22 },
   heroCopy: { width: '82%', maxWidth: 270 },
   heroAction: { alignSelf: 'flex-start', marginTop: 5 },
-  progress: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: C.surface },
+  progress: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: C.surface },
   ringFrame: { width: 20, height: 20, overflow: 'hidden' },
   rings: { width: 20, height: 140 },
+  planLink: { alignSelf: 'flex-end', minHeight: Layout.touchTarget, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4 },
+  planLinkText: { fontFamily: Fonts.sansBold, fontSize: 13, lineHeight: 16 },
+  forwardArrow: { transform: [{ scaleX: -1 }] },
   otherTasks: { borderRadius: 24, overflow: 'hidden', backgroundColor: C.surface },
-  shortcut: { alignSelf: 'stretch', minHeight: 108, justifyContent: 'space-between' },
+  shortcut: { alignSelf: 'stretch', flexGrow: 1, minHeight: 112, justifyContent: 'space-between' },
+  toolTitle: { fontSize: 18, lineHeight: 23 },
   time: { flexBasis: '18%', flexShrink: 1 },
   count: { textAlign: 'right' },
   planContent: { gap: 12 },

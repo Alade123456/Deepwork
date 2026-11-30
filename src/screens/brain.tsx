@@ -4,13 +4,24 @@ import { StyleSheet, View } from 'react-native';
 
 import { CloudInputReview } from '@/components/cloud-input-review';
 import { Enter, Shimmer } from '@/components/preview-motion';
-import { Action, AreaChip, C, Check, Chip, Copy, Field, Header, Icon, IconButton, Notice, Page, SourceChip, goBack, s } from '@/components/preview-ui';
-import type { BrainReview } from '@/data/deep-work-preview';
+import { Action, AreaChip, C, Check, Chip, Choice, Copy, Field, Header, Icon, IconButton, Notice, Page, SourceChip, goBack, s } from '@/components/preview-ui';
+import type { Area, BrainReview } from '@/data/deep-work-preview';
 import { taskFromTitle, usePreview } from '@/data/preview-state';
+import { appendTasksWithPriorityLimit, taskCategories, type TodayTask } from '@/data/today-preview';
 import { useAiAction } from '@/hooks/use-ai-action';
 import { aiService, useAiDiagnostics } from '@/lib/ai-service';
 
 import { useWindowClass } from '@/layout/window';
+
+const areaOptions: Area[] = ['Work', 'Creative', 'Study', 'Personal'];
+const durationPresets = [15, 25, 45] as const;
+
+function parseMinutes(value: string): number | undefined {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return undefined;
+  const parsed = Number(trimmed);
+  return parsed >= 1 && parsed <= 240 ? parsed : undefined;
+}
 
 export function BrainDumpScreen() {
   const { isShort } = useWindowClass();
@@ -20,6 +31,9 @@ export function BrainDumpScreen() {
   const { status } = useAiDiagnostics();
   const manualTitle = state.taskDraft;
   const [adding, setAdding] = useState(manual === '1');
+  const [category, setCategory] = useState<Area>('Personal');
+  const [minutesText, setMinutesText] = useState('');
+  const [pinTop, setPinTop] = useState(() => state.tasks.filter((task) => task.priority).length < 3);
 
   const findTasks = useCallback((cloudFallback = false) => {
     if (!state.notes.trim()) return;
@@ -29,7 +43,10 @@ export function BrainDumpScreen() {
     }
     const notes = state.notes;
     void run((review) => aiService.findTasks(notes, cloudFallback ? 'hybrid' : state.aiMode, review, cloudFallback), ({ data, source }) => {
-      const rows = data.map((row) => ({ ...taskFromTitle(row.title), ...row }));
+      const rows = data.map((row) => ({
+        ...taskFromTitle(row.title, 'Personal', { priority: row.importance === 'High' }),
+        ...row,
+      }));
       const review: BrainReview = { notes, rows, selected: rows.map((row) => row.id), source };
       setState((current) => ({ ...current, brainReview: review }));
       router.push('/brain-dump/results');
@@ -45,8 +62,21 @@ export function BrainDumpScreen() {
 
   function addTask() {
     if (!manualTitle.trim()) return;
-    const task = taskFromTitle(manualTitle.trim());
-    setState((current) => ({ ...current, taskDraft: '', tasks: current.tasks.some((item) => item.title.toLowerCase() === task.title.toLowerCase()) ? current.tasks : [...current.tasks, task] }));
+    const minutes = parseMinutes(minutesText);
+    const task = taskFromTitle(manualTitle.trim(), category, {
+      ...(minutes !== undefined ? { minutes } : {}),
+      priority: pinTop,
+    });
+    setState((current) => {
+      if (current.tasks.some((item) => item.title.toLowerCase() === task.title.toLowerCase())) {
+        return { ...current, taskDraft: '' };
+      }
+      return {
+        ...current,
+        taskDraft: '',
+        tasks: appendTasksWithPriorityLimit(current.tasks, [task]),
+      };
+    });
     router.dismissTo('/today');
   }
 
@@ -59,6 +89,36 @@ export function BrainDumpScreen() {
       {adding ? (
         <>
           <Field label="Task name" value={manualTitle} onChangeText={(taskDraft) => setState((current) => ({ ...current, taskDraft }))} maxLength={120} placeholder="What needs doing?" />
+          <View style={s.tight}>
+            <Copy kind="caption">Area</Copy>
+            <View style={s.wrap}>
+              {areaOptions.map((area) => (
+                <Choice key={area} label={area} selected={category === area} dot={taskCategories[area].dot} onPress={() => setCategory(area)} />
+              ))}
+            </View>
+          </View>
+          <View style={s.tight}>
+            <Copy kind="caption">Duration</Copy>
+            <View style={s.wrap}>
+              {durationPresets.map((mins) => {
+                const value = String(mins);
+                const selected = minutesText.trim() === value;
+                return (
+                  <Choice key={mins} label={`${mins} min`} selected={selected}
+                    onPress={() => setMinutesText(selected ? '' : value)} />
+                );
+              })}
+            </View>
+            <Field label="Minutes (optional)" value={minutesText} onChangeText={setMinutesText}
+              keyboardType="number-pad" maxLength={3} placeholder="e.g. 30" />
+          </View>
+          <View style={[s.card, s.row, styles.priorityToggle]}>
+            <Check checked={pinTop} label="Pin to Top 3 for today" sun round onPress={() => setPinTop(!pinTop)} />
+            <View style={[s.flex, s.tight]}>
+              <Copy kind="label">Pin to Top 3 for today</Copy>
+              <Copy kind="caption" color={C.mutedInk}>Display as a colored priority card at the top of Today.</Copy>
+            </View>
+          </View>
           <Action label="Back to notes" mode="text" onPress={() => setAdding(false)} />
         </>
       ) : (
@@ -101,6 +161,7 @@ export function BrainDumpScreen() {
 export function BrainResultsScreen() {
   const { state, setState } = usePreview();
   const [editing, setEditing] = useState<string>();
+  const [minutesDraft, setMinutesDraft] = useState('');
   const review = state.brainReview;
   if (!review) return <Page><Header title="Brain dump results" back={() => goBack('/brain-dump')} /><Copy>Add notes to find tasks.</Copy></Page>;
   const { rows, selected } = review;
@@ -112,17 +173,38 @@ export function BrainResultsScreen() {
     setState((current) => ({ ...current, brainReview: next }));
   }
 
+  function updateRow(id: string, patch: Partial<BrainReview['rows'][number]>) {
+    setState((current) => {
+      if (!current.brainReview) return current;
+      return {
+        ...current,
+        brainReview: {
+          ...current.brainReview,
+          rows: current.brainReview.rows.map((item) => item.id === id ? { ...item, ...patch } : item),
+        },
+      };
+    });
+  }
+
   function save() {
     setState((current) => {
       const names = new Set(current.tasks.map((task) => task.title.toLowerCase()));
-      const tasks = [...current.tasks];
+      const existingIds = new Set(current.tasks.map((task) => task.id));
+      const additions: TodayTask[] = [];
       for (const item of approved) {
         const title = item.title.trim();
-        if (names.has(title.toLowerCase()) || tasks.some((task) => task.id === item.id)) continue;
-        tasks.push({ id: item.id, title, category: item.category, done: false });
+        if (names.has(title.toLowerCase()) || existingIds.has(item.id)) continue;
+        additions.push({
+          id: item.id,
+          title,
+          category: item.category,
+          ...(item.minutes !== undefined ? { minutes: item.minutes } : {}),
+          ...(item.priority ? { priority: true } : {}),
+          done: false,
+        });
         names.add(title.toLowerCase());
       }
-      return { ...current, tasks, brainReview: null };
+      return { ...current, tasks: appendTasksWithPriorityLimit(current.tasks, additions), brainReview: null };
     });
     router.dismissTo('/today');
   }
@@ -150,16 +232,46 @@ export function BrainResultsScreen() {
             <Enter key={row.id} index={index} style={[s.card, s.row, styles.result]}>
               <Check label={row.title} checked={checked} onPress={() => editReview({ ...review, selected: checked ? selected.filter((id) => id !== row.id) : [...selected, row.id] })} />
               <View style={[s.flex, s.tight, !checked && !isEditing && s.disabled]}>
-                {isEditing ? <Field label="Task title" maxLength={120} value={row.title} onChangeText={(title) => editReview({ ...review, rows: rows.map((item) => item.id === row.id ? { ...item, title } : item) })} />
-                  : <Copy kind="label">{row.title || 'Untitled task'}</Copy>}
-                <View style={s.wrap}>
-                  <Chip label={row.importance} tint={row.importance === 'High' ? '#FFE2E6' : C.mutedSurface} />
-                  <AreaChip area={row.category} />
-                  <Chip label={row.minutes ? `${row.minutes} min` : 'Estimate?'} mono />
-                  <Chip label={row.timing} />
-                </View>
+                {isEditing ? (
+                  <View style={s.stack}>
+                    <Field label="Task title" maxLength={120} value={row.title} onChangeText={(title) => updateRow(row.id, { title })} />
+                    <View style={s.wrap}>
+                      {areaOptions.map((area) => (
+                        <Choice key={area} label={area} selected={row.category === area} dot={taskCategories[area].dot}
+                          onPress={() => updateRow(row.id, { category: area })} />
+                      ))}
+                    </View>
+                    <Field label="Minutes (optional)" value={minutesDraft}
+                      keyboardType="number-pad" maxLength={3} placeholder="e.g. 25"
+                      onChangeText={(value) => {
+                        setMinutesDraft(value);
+                        updateRow(row.id, { minutes: parseMinutes(value) });
+                      }} />
+                    <Choice label="Top 3 priority" selected={Boolean(row.priority)}
+                      onPress={() => updateRow(row.id, { priority: !row.priority })} />
+                  </View>
+                ) : (
+                  <>
+                    <Copy kind="label">{row.title || 'Untitled task'}</Copy>
+                    <View style={s.wrap}>
+                      <Chip label={row.importance} tint={row.importance === 'High' ? '#FFE2E6' : C.mutedSurface} />
+                      <AreaChip area={row.category} />
+                      {row.priority && <Chip label="Top 3" tint={C.sunTint} color={C.sunInk} />}
+                      <Chip label={row.minutes ? `${row.minutes} min` : 'Estimate?'} mono />
+                      <Chip label={row.timing} />
+                    </View>
+                  </>
+                )}
               </View>
-              <IconButton label={isEditing ? 'Finish editing task' : `Edit ${row.title}`} icon={isEditing ? 'check' : 'edit'} onPress={() => setEditing(isEditing ? undefined : row.id)} />
+              <IconButton label={isEditing ? 'Finish editing task' : `Edit ${row.title}`} icon={isEditing ? 'check' : 'edit'}
+                onPress={() => {
+                  if (isEditing) {
+                    setEditing(undefined);
+                  } else {
+                    setMinutesDraft(row.minutes !== undefined ? String(row.minutes) : '');
+                    setEditing(row.id);
+                  }
+                }} />
             </Enter>
           );
         })}
@@ -174,5 +286,6 @@ const styles = StyleSheet.create({
   notes: { minHeight: 210, textAlignVertical: 'top', paddingHorizontal: 0, borderWidth: 0 },
   shortNotes: { minHeight: 112 },
   characters: { textAlign: 'right' },
+  priorityToggle: { paddingLeft: 4, paddingVertical: 8, gap: 6 },
   result: { paddingVertical: 7, paddingLeft: 4, paddingRight: 6, gap: 5 },
 });

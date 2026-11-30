@@ -60,3 +60,22 @@ export function gridColumns(availableWidth: number, minimumItemWidth: number, ga
   const count = Math.floor((width + gutter) / (minimum + gutter));
   return Math.max(1, Math.min(Math.floor(positiveOr(maxColumns, 1)), count));
 }
+
+export function chunkRows<T>(items: readonly T[], columns: number): T[][] {
+  const safeColumns = Math.max(1, Math.floor(positiveOr(columns, 1)));
+  const rows: T[][] = [];
+  for (let index = 0; index < items.length; index += safeColumns) {
+    rows.push(items.slice(index, index + safeColumns));
+  }
+  return rows;
+}
+
+export function sheetMaxHeight(windowHeight: number, topInset: number, bottomInset: number, reserveAndroidHandle = false) {
+  const height = positiveOr(windowHeight, 0);
+  if (height <= 0) return 0;
+  const top = Math.max(0, Number.isFinite(topInset) ? topInset : 0);
+  const bottom = Math.max(0, Number.isFinite(bottomInset) ? bottomInset : 0);
+  const ratioCap = height * Layout.sheetHeightRatio - top;
+  const chromeCap = height - top - bottom - (reserveAndroidHandle ? 52 : 0);
+  return Math.max(0, Math.min(ratioCap, chromeCap));
+}

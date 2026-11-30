@@ -50,7 +50,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test tests/ai-output.test.mjs tests/layout.test.mjs"
+    "test": "node --test tests/ai-output.test.mjs tests/layout.test.mjs tests/habits.test.mjs tests/today.test.mjs"
   },
   "overrides": {
     "lightningcss": "1.30.1"

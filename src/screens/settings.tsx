@@ -269,18 +269,20 @@ export function AiPrivacyScreen() {
         <PrivacyDetail icon="check" title="You approve changes" caption="Suggestions stay in review until you approve." />
       </View>
       <View style={s.row}>
-        <View style={[s.inset, s.flex]}><Chip label="On device" icon="mobile" tint={C.surface} /><Copy kind="caption">Processed on the phone</Copy></View>
-        <View style={[s.inset, s.flex]}><Chip label="Cloud" icon="cloud" tint={C.violetTint} /><Copy kind="caption">Handled in the cloud</Copy></View>
+        <View style={[s.inset, s.flex, styles.legendCard]}><Chip label="On device" icon="mobile" tint={C.surface} style={styles.outlinedChip} /><Copy kind="caption">Processed on the phone</Copy></View>
+        <View style={[s.inset, s.flex, styles.legendCard]}><Chip label="Cloud" icon="cloud" tint={C.violetTint} color={C.violet} /><Copy kind="caption">Handled in the cloud</Copy></View>
       </View>
       <View style={s.tight}>
         {(['hybrid', 'device'] as const).map((item) => (
           <Pressable key={item} accessibilityRole="button" accessibilityLabel={item === 'hybrid' ? 'Hybrid' : 'Device only'} accessibilityState={{ selected: choice === item }}
-            onPress={() => setChoice(item)} style={[s.inset, styles.option, choice === item && styles.optionActive]}>
+            onPress={() => setChoice(item)} style={[styles.option, choice === item && styles.optionActive]}>
             <View style={s.wrap}>
               <Copy kind="label">{item === 'hybrid' ? 'Hybrid' : 'Device only'}</Copy>
-              {item === 'hybrid' && <Chip label="Recommended" tint={C.sunTint} color={C.sunInk} />}
+              {item === 'hybrid' && <Chip label="Recommended" tint={C.sun} color={C.ink} />}
             </View>
-            <Copy kind="caption">{item === 'hybrid' ? 'On device first, cloud as a fallback.' : 'Keeps requests on the phone. Some requests may be unavailable.'}</Copy>
+            <Copy kind="caption" color={choice === item ? C.violetInk : C.mutedInk}>
+              {item === 'hybrid' ? 'On device first, cloud as a fallback.' : 'Keeps requests on the phone. Some requests may be unavailable.'}
+            </Copy>
           </Pressable>
         ))}
       </View>
@@ -288,11 +290,20 @@ export function AiPrivacyScreen() {
   );
 }
 
-function PrivacyDetail({ icon, title, caption }: { icon: IconName; title: string; caption: string }) {
-  return <View style={s.row}>
-    <Tile icon={icon} tint={icon === 'check' ? C.sunTint : C.violetTint} color={C.ink} size={34} />
-    <View style={s.flex}><Copy kind="label">{title}</Copy><Copy kind="caption" color={C.mutedInk}>{caption}</Copy></View>
-  </View>;
+function PrivacyDetail({ icon, title, caption }: { icon: 'mobile' | 'cloud' | 'check'; title: string; caption: string }) {
+  const badge = icon === 'check'
+    ? { tint: C.sunTint, color: C.sunInk }
+    : icon === 'cloud'
+      ? { tint: C.violetTint, color: C.violet }
+      : { tint: C.mutedSurface, color: C.ink };
+  return (
+    <View style={s.row}>
+      <View style={[styles.detailIcon, { backgroundColor: badge.tint }]}>
+        <Icon name={icon} color={badge.color} size={20} />
+      </View>
+      <View style={s.flex}><Copy kind="label">{title}</Copy><Copy kind="caption" color={C.mutedInk}>{caption}</Copy></View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -304,6 +315,9 @@ const styles = StyleSheet.create({
   segmentPress: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
   diagram: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center' },
   dashed: { width: 34, borderWidth: 1, borderColor: C.outline, borderStyle: 'dashed' },
-  option: { backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.hairline },
-  optionActive: { borderColor: C.violet, backgroundColor: C.violetTint },
+  detailIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  legendCard: { backgroundColor: C.background },
+  outlinedChip: { borderWidth: 1, borderColor: C.outline },
+  option: { borderRadius: 24, padding: 14, gap: 4, backgroundColor: C.surface, borderWidth: 1, borderColor: C.hairline },
+  optionActive: { borderWidth: 2, borderColor: C.violet, backgroundColor: C.violetTint },
 });

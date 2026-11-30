@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { gridColumns, horizontalMargin, rs, windowClass } from '../src/layout/metrics.ts';
+import { chunkRows, gridColumns, horizontalMargin, rs, sheetMaxHeight, windowClass } from '../src/layout/metrics.ts';
 
 test('classifies Android window widths and recalculates margins after rotation', () => {
   const cases = [
@@ -36,4 +36,26 @@ test('preserves reference visual size and clamps scaling outside phone widths', 
   assert.equal(rs(100, 160), 80);
   assert.equal(rs(100, 960), 125);
   assert.equal(rs(100, Number.NaN), 100);
+});
+
+test('caps sheet height safely for Android drag handle and system insets', () => {
+  assert.equal(sheetMaxHeight(915, 28, 24, true), 811);
+  assert.equal(sheetMaxHeight(640, 24, 48, true), 516);
+  assert.equal(sheetMaxHeight(960, 24, 24, true), 859.2);
+  assert.equal(sheetMaxHeight(0, 24, 24, true), 0);
+});
+
+test('chunks grid items into fixed rows and preserves side-by-side cards on compact phones', () => {
+  assert.deepEqual(chunkRows(['a', 'b'], 2), [['a', 'b']]);
+  assert.deepEqual(chunkRows(['a', 'b', 'c'], 2), [['a', 'b'], ['c']]);
+  assert.deepEqual(chunkRows(['a', 'b'], 1), [['a'], ['b']]);
+  assert.deepEqual(chunkRows([], 2), []);
+
+  // Compact inner widths: 320dp -> 288dp, 360dp -> 320dp, 412dp -> 372dp
+  assert.equal(gridColumns(288, 128, 12, 2), 2);
+  assert.equal(gridColumns(320, 128, 12, 2), 2);
+  assert.equal(gridColumns(320, 128 * 1.15, 12, 2), 2);
+  assert.equal(gridColumns(320, 128 * 1.3, 12, 2), 1);
+  assert.equal(gridColumns(372, 128 * 1.3, 12, 2), 2);
+  assert.equal(gridColumns(372, 128 * 1.5, 12, 2), 1);
 });

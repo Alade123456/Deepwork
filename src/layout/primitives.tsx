@@ -1,7 +1,7 @@
 import { Children, isValidElement, useState } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { Layout, gridColumns, horizontalMargin, positiveOr } from './metrics';
+import { Layout, chunkRows, gridColumns, horizontalMargin, positiveOr } from './metrics';
 import { useContentWidth, useWindowClass } from './window';
 
 type FlowProps = ViewProps & { gap?: number; padding?: number };
@@ -35,7 +35,6 @@ export function ResponsiveGrid({ children, minimumItemWidth, maxColumns, gap = L
   const [measuredWidth, setMeasuredWidth] = useState<number>();
   const available = measuredWidth ?? width;
   const columns = gridColumns(available, minimumItemWidth, gap, maxColumns);
-  const itemWidth = Math.max(0, (available - (columns - 1) * gap) / columns);
 
   return (
     <View style={style} onLayout={({ nativeEvent }) => setMeasuredWidth(positiveOr(nativeEvent.layout.width, 0) || undefined)}>
@@ -48,9 +47,20 @@ export function ResponsiveGrid({ children, minimumItemWidth, maxColumns, gap = L
           ))}
         </Row>
       ) : (
-        <Row gap={gap} wrap style={styles.lanes}>
-          {items.map((item, index) => <View key={isValidElement(item) ? item.key : index} style={{ width: itemWidth || '100%' }}>{item}</View>)}
-        </Row>
+        <Stack gap={gap}>
+          {chunkRows(items, columns).map((row, rowIndex) => (
+            <Row key={rowIndex} gap={gap} style={styles.gridRow}>
+              {row.map((item, colIndex) => (
+                <View key={isValidElement(item) && item.key != null ? item.key : rowIndex * columns + colIndex} style={styles.gridCell}>
+                  {item}
+                </View>
+              ))}
+              {row.length < columns && Array.from({ length: columns - row.length }, (_, emptyIndex) => (
+                <View key={`empty-${emptyIndex}`} style={styles.gridCell} />
+              ))}
+            </Row>
+          ))}
+        </Stack>
       )}
     </View>
   );
@@ -62,4 +72,6 @@ const styles = StyleSheet.create({
   column: { alignSelf: 'center', width: '100%', minWidth: 0 },
   lanes: { alignItems: 'flex-start' },
   lane: { flex: 1, minWidth: 0 },
+  gridRow: { alignItems: 'stretch' },
+  gridCell: { flex: 1, minWidth: 0 },
 });

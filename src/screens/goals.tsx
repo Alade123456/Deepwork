@@ -6,10 +6,12 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { Enter, useMotionReduced } from '@/components/preview-motion';
 import { CloudInputReview } from '@/components/cloud-input-review';
 import { Action, Approve, AreaChip, C, Check, Chip, Choice, Copy, Fab, Field, Header, Icon, IconButton, Notice, Page, Section, Sheet, SourceChip, Tile, goBack, s } from '@/components/preview-ui';
+import { SwipeToDeleteCard, TaskUndoBar } from '@/components/swipe-delete-card';
 import { coachQuestions, weekDays, type Area, type Goal, type GoalFields } from '@/data/deep-work-preview';
 import { taskFromTitle, usePreview } from '@/data/preview-state';
 import { taskCategories } from '@/data/today-preview';
 import { useAiAction } from '@/hooks/use-ai-action';
+import { useTaskDelete } from '@/hooks/use-task-delete';
 import { aiService } from '@/lib/ai-service';
 import type { InferenceSource } from '@/lib/deep-work-native';
 
@@ -339,6 +341,7 @@ export function GoalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, setState } = usePreview();
   const [menu, setMenu] = useState(false);
+  const { deleted, deleteTask, undoDelete, dismissUndo } = useTaskDelete();
   const goal = state.goals.find((item) => item.id === id);
   if (!goal) return <Page><Header title="Goal unavailable" back={() => goBack('/goals')} /><Copy>This goal isn’t in the current preview session.</Copy></Page>;
   const tasks = state.tasks.filter((task) => goal.taskIds.includes(task.id));
@@ -416,15 +419,20 @@ export function GoalDetailScreen() {
       </Section>
 
       <Section title="Next tasks">
-        {tasks.map((task) => <View style={[s.card, s.row, styles.compactCard]} key={task.id}>
-          <Check checked={task.done} label={task.title} sun round onPress={() => setState((current) => ({
-            ...current, tasks: current.tasks.map((item) => item.id === task.id ? { ...item, done: !item.done } : item),
-          }))} />
-          <View style={[s.flex, s.tight]}>
-            <Copy kind="label">{task.title}</Copy>
-            {!!task.minutes && <Chip label={`${task.minutes} min`} mono />}
-          </View>
-        </View>)}
+        {deleted && <TaskUndoBar title={deleted.task.title} onUndo={undoDelete} onDismiss={dismissUndo} />}
+        {tasks.map((task) => (
+          <SwipeToDeleteCard key={task.id} radius={24} label={task.title} onDelete={() => deleteTask(task.id)}>
+            <View style={[s.card, s.row, styles.compactCard]}>
+              <Check checked={task.done} label={task.title} sun round onPress={() => setState((current) => ({
+                ...current, tasks: current.tasks.map((item) => item.id === task.id ? { ...item, done: !item.done } : item),
+              }))} />
+              <View style={[s.flex, s.tight]}>
+                <Copy kind="label">{task.title}</Copy>
+                {!!task.minutes && <Chip label={`${task.minutes} min`} mono />}
+              </View>
+            </View>
+          </SwipeToDeleteCard>
+        ))}
         {!tasks.length && <Copy color={C.mutedInk}>No tasks linked to this goal yet.</Copy>}
       </Section>
     </Page>
