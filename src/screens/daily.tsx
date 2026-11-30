@@ -3,19 +3,32 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { CloudInputReview } from '@/components/cloud-input-review';
+import { InferenceChooser } from '@/components/inference-chooser';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { PlanBlockSheet, PlanEditRow, PlanTimelineRow } from '@/components/plan-timeline';
 import { Enter, Shimmer, useMotionReduced } from '@/components/preview-motion';
-import { Action, Approve, C, Check, Chip, Choice, Copy, Field, Header, Icon, Notice, Page, Section, Sheet, SourceChip, Tile, goBack, s } from '@/components/preview-ui';
+import { Action, Approve, C, Choice, Copy, Field, Header, Icon, Notice, Page, Section, Sheet, SourceChip, Tile, goBack, s } from '@/components/preview-ui';
 import { SwipeToDeleteCard, TaskUndoBar } from '@/components/swipe-delete-card';
 import { TodayTaskRow } from '@/components/today-task-row';
 import { images } from '@/constants/images';
-import { Fonts } from '@/constants/theme';
 import { blockTime, localDate, useLocalToday } from '@/data/dates';
-import type { PlanBlock } from '@/data/deep-work-preview';
+import type { HabitDraftSlot } from '@/data/deep-work-preview';
+import {
+  PLAN_DEFAULT_TASK_MINUTES,
+  buildPlanRows,
+  buildPlanTimeline,
+  formatMinuteInput,
+  resolveHabitSlots,
+  selectDueHabits,
+  suggestFreeSlotForItem,
+  swapPlanItems,
+  validateApprovedBlocks,
+  type EditablePlanRow,
+  type PlanSwapTarget,
+} from '@/data/plan-preview';
 import { usePreview } from '@/data/preview-state';
-import { formatTodayDate, greetingForHour, selectTodayTasks, taskCategories, toggleTodayTask, type TodayTask } from '@/data/today-preview';
+import { formatTodayDate, greetingForHour, selectTodayTasks, taskCategories, toggleTodayTask } from '@/data/today-preview';
 import { useAiAction } from '@/hooks/use-ai-action';
 import { useTaskDelete } from '@/hooks/use-task-delete';
 import { aiService } from '@/lib/ai-service';
@@ -91,7 +104,7 @@ export function TodayScreen() {
             <Copy kind="heading" color={C.surface} style={styles.heroCopy}>{plan ? 'Today is planned' : 'Plan your day in one tap'}</Copy>
             <Copy color={C.mutedOnDark} style={styles.heroCopy}>A realistic schedule from your tasks, habits and free time. You review it first.</Copy>
             <Action icon="sparkle" label={plan ? 'Review plan' : 'Plan my day'} mode="sun" style={styles.heroAction}
-              onPress={() => plan || state.aiMode ? router.push('/plan') : router.push({ pathname: '/ai-privacy', params: { origin: 'plan' } })} />
+              onPress={() => router.push('/plan')} />
           </>
         )}
       </Enter>
@@ -110,21 +123,11 @@ export function TodayScreen() {
           </View>
         }>
           {priorities.map((task, index) => <Enter key={task.id} index={index}>
-            <SwipeToDeleteCard radius={24} label={task.title} onDelete={() => deleteTask(task.id)}>
+            <SwipeToDeleteCard radius={24} label={task.title} task={{ ...task, priority: true }} onDelete={() => deleteTask(task.id)}>
               <TodayTaskRow task={task} priority onToggle={(id) => toggleTask(id, true)} onFocus={startFocus} />
             </SwipeToDeleteCard>
           </Enter>)}
           {!priorities.length && <Copy color={C.mutedInk}>{state.tasks.length ? 'All tasks are complete.' : 'Add a task to get started.'}</Copy>}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Your plan for today"
-            onPress={() => router.push('/plan')}
-            style={({ pressed }) => [styles.planLink, pressed && s.pressed]}>
-            <Copy kind="caption" color={C.ink} style={styles.planLinkText}>Your plan for today</Copy>
-            <View style={styles.forwardArrow}>
-              <Icon name="arrow-back" size={18} color={C.ink} />
-            </View>
-          </Pressable>
         </Section>
       </Enter>
 
@@ -145,7 +148,7 @@ export function TodayScreen() {
       <Section title="Other tasks" action={<Action label="Add task" mode="text" onPress={addTask} />}>
         {!!otherTasks.length && <View style={styles.otherTasks}>
           {otherTasks.map((task, index) => (
-            <SwipeToDeleteCard key={task.id} radius={0} label={task.title} onDelete={() => deleteTask(task.id)}>
+            <SwipeToDeleteCard key={task.id} radius={0} label={task.title} task={task} onDelete={() => deleteTask(task.id)}>
               <TodayTaskRow task={task} divider={index > 0} onToggle={(id) => toggleTask(id, false)} />
             </SwipeToDeleteCard>
           ))}
@@ -174,58 +177,46 @@ export function TodayScreen() {
   );
 }
 
-type EditableBlock = { task: TodayTask; start: string; duration: string; selected: boolean };
-
-function editableBlock(task: TodayTask, startMinute: number, minutes: number, selected: boolean): EditableBlock {
-  const hours = Math.floor(startMinute / 60);
-  const minute = String(startMinute % 60).padStart(2, '0');
-  return { task, start: hours + ':' + minute, duration: String(minutes), selected };
-}
-
-function defaultBlocks(tasks: TodayTask[], approved: PlanBlock[] = []) {
-  const approvedTasks = new Map(approved.map((block) => [block.taskId, block]));
-  return [
-    ...tasks.filter((task) => approvedTasks.has(task.id)),
-    ...tasks.filter((task) => !approvedTasks.has(task.id)),
-  ].map((task, index) => {
-    const block = approvedTasks.get(task.id);
-    return editableBlock(task, block?.startMinute ?? Math.min(1260, 540 + index * 40), block?.minutes ?? task.minutes ?? 25, !!block);
-  });
-}
-
-function approvedBlocks(rows: EditableBlock[]) {
-  const blocks: PlanBlock[] = [];
-  for (const row of rows.filter((item) => item.selected)) {
-    const start = /^(\d{1,2}):([0-5]\d)$/.exec(row.start);
-    if (!start || !/^\d+$/.test(row.duration)) return null;
-    const startMinute = Number(start[1]) * 60 + Number(start[2]);
-    const minutes = Number(row.duration);
-    if (minutes < 5 || minutes > 120 || startMinute + minutes > 1440) return null;
-    blocks.push({ taskId: row.task.id, startMinute, minutes });
-  }
-  blocks.sort((a, b) => a.startMinute - b.startMinute);
-  return blocks.some((block, index) => index > 0 && blocks[index - 1].startMinute + blocks[index - 1].minutes > block.startMinute) ? null : blocks;
+function planSummaryText(taskCount: number, habitCount: number): string {
+  const parts: string[] = [];
+  if (taskCount > 0) parts.push(`${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}`);
+  if (habitCount > 0) parts.push(`${habitCount} ${habitCount === 1 ? 'habit' : 'habits'}`);
+  return `${parts.join(' and ')}. Nothing changes until you apply.`;
 }
 
 export function PlanScreen() {
   const { manual } = useLocalSearchParams<{ manual?: string }>();
   const { state, setState } = usePreview();
-  const date = localDate(useLocalToday());
+  const today = useLocalToday();
+  const date = localDate(today);
   const plan = state.planned?.date === date ? state.planned : null;
   const tasks = state.tasks.filter((item) => !item.done || plan?.blocks.some((block) => block.taskId === item.id));
+  const dueHabits = selectDueHabits(state.habits, today);
   const draft = state.planDraft?.date === date ? state.planDraft : null;
-  const rows = defaultBlocks(tasks, plan?.blocks).map((row) => {
-    const edit = draft?.rows.find((item) => item.taskId === row.task.id);
-    return edit ? { ...row, ...edit } : row;
-  });
+  const rows = buildPlanRows(tasks, plan?.blocks, draft?.rows);
+  const habitSlots = draft?.habitSlots ?? [];
+  const timeline = buildPlanTimeline(rows, dueHabits, habitSlots);
   const [editing, setEditing] = useState(manual === '1');
+  const [swapTarget, setSwapTarget] = useState<PlanSwapTarget | null>(null);
   const source = draft ? draft.source : manual === '1' ? undefined : plan?.source;
 
-  function saveDraft(nextRows: EditableBlock[], nextSource: InferenceSource | undefined) {
-    const rows = nextRows.map(({ task, start, duration, selected }) => ({ taskId: task.id, start, duration, selected }));
-    setState((current) => ({ ...current, planDraft: { date, rows, source: nextSource } }));
+  function saveDraft(
+    nextRows: EditablePlanRow[],
+    nextHabitSlots: HabitDraftSlot[],
+    nextSource: InferenceSource | undefined,
+  ) {
+    setState((current) => ({
+      ...current,
+      planDraft: {
+        date,
+        rows: nextRows.map(({ task, start, duration, selected }) => ({ taskId: task.id, start, duration, selected })),
+        habitSlots: nextHabitSlots,
+        source: nextSource,
+      },
+    }));
   }
-  const { busy, error, run, reviewInput, finishReview } = useAiAction();
+
+  const { busy, error, run, choosing, finishChoice } = useAiAction();
   const started = useRef(false);
 
   function generate() {
@@ -235,11 +226,19 @@ export function PlanScreen() {
     }
     const inputs = tasks.filter((task) => !task.done).slice(0, 12);
     if (!inputs.length) return;
-    void run((review) => aiService.planDay(inputs.map(({ title, minutes }) => ({ title, minutes })),
-      state.habits.slice(0, 8).map((habit) => habit.title), state.aiMode, review), ({ data, source }) => {
-      saveDraft(defaultBlocks(tasks, data.map(({ taskNumber, ...block }) => ({ ...block, taskId: inputs[taskNumber - 1].id }))), source);
-      setEditing(false);
-    });
+    void run(
+      (review) => aiService.planDay(
+        inputs.map(({ title, minutes }) => ({ title, minutes })),
+        dueHabits.slice(0, 8).map((habit) => habit.title),
+        state.aiMode,
+        review,
+      ),
+      ({ data, source: nextSource }) => {
+        const aiBlocks = data.map(({ taskNumber, ...block }) => ({ ...block, taskId: inputs[taskNumber - 1].id }));
+        saveDraft(buildPlanRows(tasks, aiBlocks), [], nextSource);
+        setEditing(false);
+      },
+    );
   }
 
   useEffect(() => {
@@ -248,58 +247,162 @@ export function PlanScreen() {
     generate();
   });
 
-  const blocks = approvedBlocks(rows);
-  const enabled = blocks && blocks.length > 0;
-  function editRow(index: number, change: Partial<EditableBlock>) {
-    saveDraft(rows.map((row, position) => position === index ? { ...row, ...change } : row), source);
+  const blocks = validateApprovedBlocks(rows);
+  const enabled = Boolean(blocks && blocks.length > 0);
+  const nextFreeMinute = swapTarget
+    ? suggestFreeSlotForItem(
+        rows,
+        dueHabits,
+        habitSlots,
+        swapTarget.kind === 'task' ? swapTarget.minutes : swapTarget.minutes ?? PLAN_DEFAULT_TASK_MINUTES,
+        swapTarget.kind === 'task' ? swapTarget.taskId : swapTarget.habitId,
+      )
+    : 570;
+
+  function editRow(taskId: string, change: Partial<EditablePlanRow>) {
+    saveDraft(
+      rows.map((row) => (row.task.id === taskId ? { ...row, ...change } : row)),
+      habitSlots,
+      source,
+    );
+  }
+
+  function saveTaskSlot(taskId: string, startMinute: number, minutes: number, selected: boolean) {
+    saveDraft(
+      rows.map((row) =>
+        row.task.id === taskId
+          ? { ...row, start: formatMinuteInput(startMinute), duration: String(minutes), selected }
+          : row,
+      ),
+      habitSlots,
+      source,
+    );
+  }
+
+  function saveHabitSlot(habitId: string, startMinute: number, minutes?: number) {
+    const resolved = resolveHabitSlots(rows, dueHabits, habitSlots);
+    const nextHabits = resolved.map((slot) =>
+      slot.habitId === habitId
+        ? { habitId, startMinute, ...(minutes !== undefined ? { minutes } : {}) }
+        : slot,
+    );
+    saveDraft(rows, nextHabits, source);
+  }
+
+  function handleSwap(from: PlanSwapTarget, to: PlanSwapTarget) {
+    const swapped = swapPlanItems(rows, dueHabits, habitSlots, from, to);
+    saveDraft(swapped.rows, swapped.habitSlots, source);
   }
 
   return (
-    <Page contentStyle={styles.planContent} footer={!busy && !!rows.length && (
-      <View style={s.stack}>
-        <View style={s.row}>
-          <Action label={editing ? 'Finish editing' : 'Edit plan'} mode="secondary" style={s.flex} onPress={() => setEditing(!editing)} />
-          <Approve label="Apply plan" disabled={!enabled} onApprove={() => {
-            if (!enabled) return;
-            setState((current) => ({ ...current, planned: { date, blocks, source }, planDraft: null }));
-            router.dismissTo('/today');
-          }} />
+    <Page
+      contentStyle={styles.planContent}
+      footerStyle={styles.planFooter}
+      footer={!busy && !!rows.length && (
+        <View style={s.stack}>
+          <Copy kind="caption" color={!blocks ? C.dangerInk : C.mutedInk} style={s.center}>
+            {!blocks
+              ? 'Use valid times (e.g. 9:30 or 1:00 pm) with non-overlapping 5–120 min blocks.'
+              : !enabled
+                ? 'Place at least one task block to apply your plan.'
+                : 'You can change any block after applying.'}
+          </Copy>
+          <View style={s.row}>
+            <Action
+              label={editing ? 'Done editing' : 'Edit plan'}
+              mode="secondary"
+              style={s.flex}
+              onPress={() => setEditing(!editing)}
+            />
+            <Approve
+              label="Apply plan"
+              disabled={!enabled}
+              onApprove={() => {
+                if (!enabled || !blocks) return;
+                setState((current) => ({ ...current, planned: { date, blocks, source }, planDraft: null }));
+                router.dismissTo('/today');
+              }}
+            />
+          </View>
         </View>
-      </View>
-    )}>
-      <Header title={source ? 'Your plan for today' : 'Plan your day'} trailing={source && <SourceChip source={source} />} />
-      {busy ? <View accessibilityRole="progressbar" style={s.stack}>
-        <Copy kind="label" color={C.violetInk}>Thinking</Copy>
-        <Shimmer height={82} />
-      </View> : <>
-        {error && <Notice title={error} danger>
-          <Action label="Plan manually" mode="text" onPress={() => { saveDraft(rows, undefined); setEditing(true); }} />
-        </Notice>}
-        {!rows.length ? <Notice title="Add a task before planning">
-          <Action label="Add a task" mode="text" onPress={() => router.replace({ pathname: '/brain-dump', params: { manual: '1' } })} />
-        </Notice> : <>
-          <Copy color={C.mutedInk}>Choose focus blocks and review them before applying.</Copy>
-          {!blocks && <Copy color={C.violetInk}>Use 24-hour start times and non-overlapping blocks of 5 to 120 minutes.</Copy>}
-          {rows.map((row, index) => {
-            if (!editing && !row.selected) return null;
-            const area = taskCategories[row.task.category];
-            return <Enter key={row.task.id} index={index} style={[s.card, { backgroundColor: area.tint }]}>
-              <View style={s.row}>
-                {editing && <Check label={'Include ' + row.task.title} checked={row.selected} onPress={() => editRow(index, { selected: !row.selected })} />}
-                <Copy kind="label" style={s.flex}>{row.task.title}</Copy>
-                {!editing && <Chip tint={C.surface} label={row.start + ' · ' + row.duration + ' min'} mono />}
+      )}
+    >
+      <Header
+        title="Your plan for today"
+        trailing={source && <SourceChip source={source} outlined />}
+      />
+
+      {busy ? (
+        <View accessibilityRole="progressbar" style={s.stack}>
+          <Copy kind="label" color={C.violetInk}>Thinking</Copy>
+          <Shimmer height={72} />
+          <Shimmer height={96} />
+          <Shimmer height={96} />
+        </View>
+      ) : (
+        <>
+          {error && (
+            <Notice title={error} danger>
+              <View style={s.wrap}>
+                <Action label="Try again" mode="text" onPress={generate} />
+                <Action label="Edit manually" mode="text" onPress={() => { saveDraft(rows, habitSlots, undefined); setEditing(true); }} />
               </View>
-              {editing && row.selected && <View style={s.row}>
-                <View style={s.flex}><Field label="Start (HH:MM)" value={row.start} maxLength={5} onChangeText={(start) => editRow(index, { start })} /></View>
-                <View style={s.flex}><Field label="Minutes" value={row.duration} keyboardType="number-pad" maxLength={3} onChangeText={(duration) => editRow(index, { duration })} /></View>
-              </View>}
-            </Enter>;
-          })}
-          {!editing && !rows.some((row) => row.selected) && <Action label="Choose blocks manually" mode="secondary" onPress={() => setEditing(true)} />}
-          {tasks.some((task) => !task.done) && <Action label="Suggest a plan with AI" icon="sparkle" mode="text" onPress={generate} />}
-        </>}
-      </>}
-      <CloudInputReview input={reviewInput} onDecide={finishReview} />
+            </Notice>
+          )}
+
+          {!rows.length ? (
+            <Notice title="Add a task before planning">
+              <Action label="Add a task" mode="text" onPress={() => router.replace({ pathname: '/brain-dump', params: { manual: '1' } })} />
+            </Notice>
+          ) : (
+            <>
+              <Copy color={C.mutedInk} style={styles.planSubtitle}>
+                {planSummaryText(tasks.length, dueHabits.length)}
+              </Copy>
+
+              {editing ? (
+                <View style={s.stack}>
+                  {rows.map((row, index) => (
+                    <PlanEditRow key={row.task.id} row={row} index={index} onEdit={editRow} />
+                  ))}
+                  {tasks.some((task) => !task.done) && (
+                    <Action label="Suggest a plan with AI" icon="sparkle" mode="text" onPress={generate} />
+                  )}
+                </View>
+              ) : (
+                <View style={styles.timeline}>
+                  {timeline.map((item, index) => (
+                    <PlanTimelineRow
+                      key={item.id}
+                      item={item}
+                      index={index}
+                      isFirst={index === 0}
+                      isLast={index === timeline.length - 1}
+                      showConnector={timeline.length > 1}
+                      onSwapPress={setSwapTarget}
+                    />
+                  ))}
+                  {!source && tasks.some((task) => !task.done) && (
+                    <Action label="Suggest a plan with AI" icon="sparkle" mode="text" onPress={generate} />
+                  )}
+                </View>
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      <PlanBlockSheet
+        target={swapTarget}
+        rows={rows}
+        timeline={timeline}
+        nextFreeMinute={nextFreeMinute}
+        onClose={() => setSwapTarget(null)}
+        onSaveTask={saveTaskSlot}
+        onSaveHabit={saveHabitSlot}
+        onSwap={handleSwap}
+      />
+      <InferenceChooser open={choosing} onDecide={finishChoice} />
     </Page>
   );
 }
@@ -349,13 +452,13 @@ const styles = StyleSheet.create({
   progress: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: C.surface },
   ringFrame: { width: 20, height: 20, overflow: 'hidden' },
   rings: { width: 20, height: 140 },
-  planLink: { alignSelf: 'flex-end', minHeight: Layout.touchTarget, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4 },
-  planLinkText: { fontFamily: Fonts.sansBold, fontSize: 13, lineHeight: 16 },
-  forwardArrow: { transform: [{ scaleX: -1 }] },
   otherTasks: { borderRadius: 24, overflow: 'hidden', backgroundColor: C.surface },
   shortcut: { alignSelf: 'stretch', flexGrow: 1, minHeight: 112, justifyContent: 'space-between' },
   toolTitle: { fontSize: 18, lineHeight: 23 },
   time: { flexBasis: '18%', flexShrink: 1 },
   count: { textAlign: 'right' },
-  planContent: { gap: 12 },
+  planContent: { gap: 14 },
+  planSubtitle: { marginTop: -4 },
+  timeline: { gap: 0 },
+  planFooter: { borderTopWidth: 1, borderTopColor: C.hairline, backgroundColor: C.background },
 });

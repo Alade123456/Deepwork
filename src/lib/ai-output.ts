@@ -38,12 +38,20 @@ const messages: Record<string, string> = {
   MODEL_DOWNLOAD_REQUIRED: 'Gemini Nano needs to download. Try again while connected.',
   MODEL_DOWNLOAD_OFFLINE: 'Connect to the internet to download Gemini Nano, then try again.',
   MODEL_UNAVAILABLE: 'This phone cannot use the on-device model right now. Check AI diagnostics or add tasks manually.',
+  MODEL_CHECK_FAILED: 'Deep Work couldn’t check the on-device model. Try again or check AI diagnostics.',
   OFFLINE: 'Cloud AI needs a connection. Try Device only or continue manually.',
   BUSY: 'The on-device model is busy. Try again in a moment.',
   DEVICE_QUOTA: 'Your phone reached its on-device AI limit. Continue manually for now.',
   TOO_LONG: 'This input is too long for the on-device model. Shorten it or continue manually.',
   BACKGROUND: 'Keep Deep Work open while the request runs, then try again.',
   APP_CHECK: 'Firebase couldn’t verify this installation. Device-only and manual work are available.',
+  CLOUD_ACCESS: 'Firebase denied access to Cloud AI. You can check AI diagnostics or continue manually.',
+  CLOUD_CONFIG: 'Cloud AI is unavailable for this Firebase project. You can continue manually.',
+  CLOUD_MODEL: 'The configured Gemini model is unavailable. You can check AI diagnostics or continue manually.',
+  CLOUD_QUOTA: 'Cloud AI has reached its usage limit. Try again later or continue manually.',
+  AI_TIMEOUT: 'AI took too long. Your input is still here. Try again or continue manually.',
+  INPUT_BLOCKED: 'Gemini couldn’t process this input. Try rephrasing it or continue manually.',
+  OUTPUT_LIMIT: 'AI stopped before finishing its answer. Try a shorter request or continue manually.',
   INVALID_REQUEST: 'This input couldn’t be processed. Edit it and try again.',
   INVALID_RESPONSE: 'The AI response couldn’t be used. Try again or continue manually.',
 };
@@ -54,7 +62,12 @@ export function getErrorCode(error: unknown) {
 }
 
 export function aiErrorMessage(error: unknown) {
-  return messages[getErrorCode(error)] ?? 'AI couldn’t complete this request. Try again or continue manually.';
+  return messages[diagnosticsErrorCode(error)] ?? 'AI couldn’t complete this request. Try again or continue manually.';
+}
+
+export function diagnosticsErrorCode(error: unknown) {
+  const code = getErrorCode(error);
+  return Object.hasOwn(messages, code) ? code : 'AI_FAILED';
 }
 
 export const output = {

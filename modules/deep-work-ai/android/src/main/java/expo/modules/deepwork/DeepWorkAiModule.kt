@@ -1,6 +1,7 @@
 package expo.modules.deepwork
 
 import android.os.SystemClock
+import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.ai.DownloadStatus
 import com.google.firebase.ai.GenerativeModel
@@ -11,10 +12,22 @@ import com.google.firebase.ai.OnDeviceExtension
 import com.google.firebase.ai.OnDeviceModelOption
 import com.google.firebase.ai.OnDeviceModelStatus
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.APINotConfiguredException
+import com.google.firebase.ai.type.ContentBlockedException
+import com.google.firebase.ai.type.FinishReason
 import com.google.firebase.ai.type.GenerateObjectResponse
 import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.InvalidAPIKeyException
+import com.google.firebase.ai.type.PermissionMissingException
+import com.google.firebase.ai.type.PromptBlockedException
 import com.google.firebase.ai.type.PublicPreviewAPI
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.ResponseStoppedException
+import com.google.firebase.ai.type.ServiceDisabledException
+import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.generationConfig
+import com.google.firebase.ai.type.thinkingConfig
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
@@ -25,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 
 internal class DeepWorkError(code: String) : CodedException(code, code, null)
@@ -73,7 +87,16 @@ class DeepWorkAiModule : Module() {
       inferenceLock.withLock { selectModels().ready?.let { warmUp(it) } }
     }
     AsyncFunction("generate") Coroutine { task: String, prompt: String, mode: String, consent: Boolean ->
-      inferenceLock.withLock { generate(task, prompt, mode, consent) }
+      val start = SystemClock.elapsedRealtime()
+      try {
+        withTimeoutOrNull(25_000) {
+          inferenceLock.withLock { generate(task, prompt, mode, consent, start) }
+        } ?: throw DeepWorkError("AI_TIMEOUT")
+      } catch (error: DeepWorkError) {
+        val path = mode.takeIf { it in setOf("HYBRID", "DEVICE", "CLOUD") } ?: "UNKNOWN"
+        Log.w("DeepWorkAi", "path=$path code=${error.code} elapsedMs=${SystemClock.elapsedRealtime() - start}")
+        throw error
+      }
     }
     AsyncFunction("workspaceSyncUid") Coroutine { guest: Boolean -> workspaceSync.uid(guest) }
     AsyncFunction("readWorkspaceSync") Coroutine { guest: Boolean, uid: String ->
@@ -90,11 +113,22 @@ class DeepWorkAiModule : Module() {
     AsyncFunction("signOut") Coroutine { -> firebase.signOut() }
   }
 
-  private fun model(mode: InferenceMode, option: OnDeviceModelOption): GenerativeModel {
+  private fun model(
+    mode: InferenceMode,
+    option: OnDeviceModelOption,
+    cloudModel: String = firebase.settings.cloudModel,
+    limitedUseTokens: Boolean = false,
+  ): GenerativeModel {
     firebase.app()
-    return Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-      modelName = firebase.settings.cloudModel,
-      generationConfig = generationConfig { maxOutputTokens = 1024 },
+    return Firebase.ai(
+      backend = GenerativeBackend.googleAI(),
+      useLimitedUseAppCheckTokens = limitedUseTokens,
+    ).generativeModel(
+      modelName = cloudModel,
+      generationConfig = generationConfig {
+        maxOutputTokens = 2048
+        thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.LOW }
+      },
       onDeviceConfig = OnDeviceConfig(
         mode = mode,
         modelOption = option,
@@ -148,7 +182,7 @@ class DeepWorkAiModule : Module() {
 
   private suspend fun OnDeviceExtension.getModelNameSafely(): String? =
     try {
-      getModelName()
+      withTimeoutOrNull(750) { getModelName() }
     } catch (error: CancellationException) {
       throw error
     } catch (_: Exception) {
@@ -157,7 +191,7 @@ class DeepWorkAiModule : Module() {
 
   private suspend fun status(): Map<String, Any?> {
     val configured = firebase.isConfigured()
-    val models = if (configured) selectModels() else null
+    val models = if (configured) probeModels() else null
     val selected = models?.selected
     val download = models?.download
     val config = firebase.settings
@@ -167,7 +201,7 @@ class DeepWorkAiModule : Module() {
         OnDeviceModelStatus.DOWNLOADABLE -> "DOWNLOADABLE"
         OnDeviceModelStatus.DOWNLOADING -> "DOWNLOADING"
         OnDeviceModelStatus.AVAILABLE -> "AVAILABLE"
-        else -> "UNAVAILABLE"
+        else -> if (configured && models == null) "UNKNOWN" else "UNAVAILABLE"
       },
       "modelOption" to selected?.let { optionName(it.option) },
       "modelName" to models?.ready?.extension?.getModelNameSafely(),
@@ -185,6 +219,14 @@ class DeepWorkAiModule : Module() {
       "aiSdk" to "18.2.0",
       "onDeviceSdk" to "16.0.0-beta08",
     )
+  }
+
+  private suspend fun probeModels(): LocalModels? = try {
+    withTimeoutOrNull(3_000) { selectModels() }
+  } catch (error: CancellationException) {
+    throw error
+  } catch (_: Exception) {
+    null
   }
 
   private fun ensureForeground() {
@@ -208,38 +250,45 @@ class DeepWorkAiModule : Module() {
     }
   }
 
-  private suspend fun generate(task: String, prompt: String, requested: String, consent: Boolean): Map<String, Any?> {
+  private suspend fun generate(
+    task: String,
+    prompt: String,
+    requested: String,
+    consent: Boolean,
+    start: Long,
+  ): Map<String, Any?> {
     ensureForeground()
     firebase.app()
     if (requested !in setOf("HYBRID", "DEVICE", "CLOUD")) throw DeepWorkError("INVALID_REQUEST")
     if (requested != "DEVICE" && !consent) throw DeepWorkError("CLOUD_CONSENT")
     val settings = firebase.settings
     if (requested == "CLOUD" && !settings.cloudEnabled) throw DeepWorkError("CLOUD_DISABLED")
+    if (prompt.isBlank() || prompt.length > 50_000) throw DeepWorkError("INVALID_REQUEST")
+    val models = if (requested == "CLOUD") null else probeModels()
+    val selected = models?.ready
     val mode = when {
       requested == "DEVICE" || !settings.cloudEnabled -> InferenceMode.ONLY_ON_DEVICE
-      requested == "CLOUD" -> InferenceMode.ONLY_IN_CLOUD
+      requested == "CLOUD" || selected == null -> InferenceMode.ONLY_IN_CLOUD
       else -> InferenceMode.PREFER_ON_DEVICE
     }
-    if (prompt.isBlank() || prompt.length > 50_000) throw DeepWorkError("INVALID_REQUEST")
-    if (mode == InferenceMode.ONLY_IN_CLOUD && !firebase.online()) throw DeepWorkError("OFFLINE")
-    val models = if (mode == InferenceMode.ONLY_IN_CLOUD) null else selectModels()
-    if (models != null && models.ready == null) {
-      if (mode == InferenceMode.ONLY_ON_DEVICE) {
-        throw DeepWorkError(when (models.download?.status) {
-          OnDeviceModelStatus.DOWNLOADING -> "MODEL_DOWNLOADING"
-          OnDeviceModelStatus.DOWNLOADABLE -> "MODEL_DOWNLOAD_REQUIRED"
-          else -> "MODEL_UNAVAILABLE"
-        })
-      }
-      if (!firebase.online()) throw DeepWorkError("OFFLINE")
+    if (mode == InferenceMode.ONLY_ON_DEVICE && selected == null) {
+      throw DeepWorkError(when (models?.download?.status) {
+        OnDeviceModelStatus.DOWNLOADING -> "MODEL_DOWNLOADING"
+        OnDeviceModelStatus.DOWNLOADABLE -> if (firebase.online()) "MODEL_DOWNLOAD_REQUIRED" else "MODEL_DOWNLOAD_OFFLINE"
+        else -> if (models == null) "MODEL_CHECK_FAILED" else "MODEL_UNAVAILABLE"
+      })
     }
-    val selected = models?.selected
-    val model = model(mode, selected?.option ?: OnDeviceModelOption.PREVIEW)
-    val start = SystemClock.elapsedRealtime()
-    models?.ready?.let { warmUp(it) }
-    repeat(settings.retryMax) { attempt ->
+    if (mode == InferenceMode.ONLY_IN_CLOUD && !firebase.online()) throw DeepWorkError("OFFLINE")
+    val option = selected?.option ?: OnDeviceModelOption.PREVIEW
+    var limitedUseTokens = false
+    var busyAttempts = 0
+    while (true) {
       ensureForeground()
+      if (mode != InferenceMode.ONLY_ON_DEVICE && !firebase.settings.cloudEnabled) {
+        throw DeepWorkError("CLOUD_DISABLED")
+      }
       try {
+        val model = model(mode, option, settings.cloudModel, limitedUseTokens)
         val (response, text) = when (task) {
           "coachSuggestions" -> model.generateObject(CoachSuggestions.firebaseAISchema(), prompt).bridgeResult()
           "buildGoal" -> model.generateObject(GoalProposal.firebaseAISchema(), prompt).bridgeResult()
@@ -256,7 +305,6 @@ class DeepWorkAiModule : Module() {
         return mapOf(
           "text" to text,
           "inferenceSource" to source,
-          "latencyMs" to (SystemClock.elapsedRealtime() - start).toDouble(),
           "mode" to when (mode) {
             InferenceMode.ONLY_ON_DEVICE -> "ONLY_ON_DEVICE"
             InferenceMode.ONLY_IN_CLOUD -> "ONLY_IN_CLOUD"
@@ -267,6 +315,7 @@ class DeepWorkAiModule : Module() {
             "ON_DEVICE" -> model.onDeviceExtension?.getModelNameSafely()
             else -> response.modelVersion
           },
+          "latencyMs" to (SystemClock.elapsedRealtime() - start).toDouble(),
         )
       } catch (error: CancellationException) {
         throw error
@@ -274,24 +323,42 @@ class DeepWorkAiModule : Module() {
         throw error
       } catch (error: Exception) {
         val code = errorCode(error, mode)
-        if (code != "BUSY" || attempt + 1 == settings.retryMax) throw DeepWorkError(code)
-        delay(400L shl attempt)
+        Log.w("DeepWorkAi", "mode=$mode stage=generation code=$code sdkError=${error.javaClass.simpleName}")
+        if (code == "APP_CHECK" && mode == InferenceMode.ONLY_IN_CLOUD && !limitedUseTokens) {
+          // Firebase can reject a session token when replay protection is enforced.
+          limitedUseTokens = true
+          continue
+        }
+        if (code != "BUSY" || ++busyAttempts >= settings.retryMax) throw DeepWorkError(code)
+        delay(400L shl (busyAttempts - 1))
       }
     }
-    throw DeepWorkError("AI_FAILED")
   }
 
-  private inline fun <reified T : Any> GenerateObjectResponse<T>.bridgeResult() =
-    response to Json.encodeToString(getObject() ?: throw DeepWorkError("INVALID_RESPONSE"))
+  private inline fun <reified T : Any> GenerateObjectResponse<T>.bridgeResult(): Pair<com.google.firebase.ai.type.GenerateContentResponse, String> {
+    if (response.candidates.firstOrNull()?.finishReason == FinishReason.MAX_TOKENS) {
+      throw DeepWorkError("OUTPUT_LIMIT")
+    }
+    return response to Json.encodeToString(getObject() ?: throw DeepWorkError("INVALID_RESPONSE"))
+  }
 
   private fun errorCode(error: Exception, mode: InferenceMode): String {
     // SDK exception descriptions are inspected here and never returned to JavaScript or logged.
-    val detail = generateSequence<Throwable>(error) { it.cause?.takeUnless { cause -> cause === it } }
-      .take(6).joinToString(" ") { "${it.javaClass.simpleName} ${it.message.orEmpty()}" }.lowercase()
+    val causes = generateSequence<Throwable>(error) { it.cause?.takeUnless { cause -> cause === it } }
+      .take(6).toList()
+    val detail = causes.joinToString(" ") { "${it.javaClass.simpleName} ${it.message.orEmpty()}" }.lowercase()
     return when {
       "quota" in detail && ("battery" in detail || mode == InferenceMode.ONLY_ON_DEVICE) -> "DEVICE_QUOTA"
-      "busy" in detail -> "BUSY"
       "app check" in detail || "appcheck" in detail || "attestation" in detail -> "APP_CHECK"
+      causes.any { it is RequestTimeoutException } -> "AI_TIMEOUT"
+      causes.any { it is PromptBlockedException || it is ContentBlockedException } -> "INPUT_BLOCKED"
+      causes.filterIsInstance<ResponseStoppedException>()
+        .any { it.response.candidates.firstOrNull()?.finishReason == FinishReason.MAX_TOKENS } -> "OUTPUT_LIMIT"
+      causes.any { it is QuotaExceededException } || "resource_exhausted" in detail -> "CLOUD_QUOTA"
+      causes.any { it is APINotConfiguredException || it is ServiceDisabledException || it is InvalidAPIKeyException } -> "CLOUD_CONFIG"
+      causes.any { it is PermissionMissingException } || "permission_denied" in detail -> "CLOUD_ACCESS"
+      "model" in detail && ("not_found" in detail || "is not found" in detail) -> "CLOUD_MODEL"
+      "busy" in detail && mode != InferenceMode.ONLY_IN_CLOUD -> "BUSY"
       mode == InferenceMode.ONLY_ON_DEVICE && ("token" in detail || "too long" in detail || "input size" in detail) -> "TOO_LONG"
       "unavailable" in detail && mode == InferenceMode.ONLY_ON_DEVICE -> "MODEL_UNAVAILABLE"
       "serialization" in detail || "json" in detail -> "INVALID_RESPONSE"

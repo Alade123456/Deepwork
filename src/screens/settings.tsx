@@ -27,6 +27,7 @@ function Row({ icon, title, value, children, onPress, danger }: {
 }
 
 const statusLabels = {
+  UNKNOWN: 'Couldn’t check',
   UNAVAILABLE: 'Unavailable',
   DOWNLOADABLE: 'Ready to download',
   DOWNLOADING: 'Downloading',
@@ -220,11 +221,20 @@ export function AiDiagnosticsScreen() {
         {!canForceCloud && <Copy kind="caption" color={C.mutedInk}>Cloud only requires the Hybrid privacy choice and enabled cloud AI.</Copy>}
       </Section>
       <Section title="Recent AI requests">
-        {!requests.length && <Copy color={C.mutedInk}>No completed AI requests in this session.</Copy>}
+        {!requests.length && <Copy color={C.mutedInk}>No AI requests in this session.</Copy>}
         {requests.map((request, index) => (
           <View key={index} style={s.card}>
-            <Copy kind="label">{request.task} · {sourceLabel(request.source)}</Copy>
-            <Copy kind="caption">{request.mode} · {Math.round(request.latencyMs)} ms{request.modelName ? ' · ' + request.modelName : ''}</Copy>
+            {'source' in request ? (
+              <>
+                <Copy kind="label">{request.task} · {sourceLabel(request.source)}</Copy>
+                <Copy kind="caption">{request.mode} · {Math.round(request.latencyMs)} ms{request.modelName ? ' · ' + request.modelName : ''}</Copy>
+              </>
+            ) : (
+              <>
+                <Copy kind="label">{request.task} · {request.errorCode}</Copy>
+                <Copy kind="caption">{request.path} · {request.stage} · {Math.round(request.latencyMs)} ms</Copy>
+              </>
+            )}
           </View>
         ))}
       </Section>
@@ -265,7 +275,7 @@ export function AiPrivacyScreen() {
       </View>
       <View style={s.stack}>
         <PrivacyDetail icon="mobile" title="On device first" caption="Device only keeps the submitted content on this phone." />
-        <PrivacyDetail icon="cloud" title="Review before cloud fallback" caption="Hybrid asks you to review and approve the data Gemini may receive for each request." />
+        <PrivacyDetail icon="cloud" title="Choose before cloud fallback" caption="Hybrid asks permission before it can send each request to Google Gemini." />
         <PrivacyDetail icon="check" title="You approve changes" caption="Suggestions stay in review until you approve." />
       </View>
       <View style={s.row}>

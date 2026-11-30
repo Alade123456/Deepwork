@@ -44,7 +44,7 @@ Mocks, fixtures, and emulator behavior may support development but do not satisf
 - [ ] Verify explicit sync consent is required before cloud upload.
 - [ ] Change AI mode, sync choice, and Calendar permission independently; confirm no choice implicitly grants another.
 - [ ] Sign out and switch accounts; verify guest/account isolation and no exposure of another account's cached data.
-- [ ] Confirm raw brain dumps/coaching drafts are not stored in Firestore and personal content is absent from analytics/error logs.
+- [ ] Confirm Firestore receives no data while cloud sync is off, explicit disclosure precedes opt-in sync, and personal content is absent from analytics/error logs.
 - [ ] Confirm AsyncStorage contains no credentials, tokens, or secrets and supported auth persistence is used.
 - [ ] Verify App Check where supported/required and Firestore rules: an owner can access permitted records, another user cannot, and unauthenticated access is denied for account-owned records.
 - [ ] Verify data export and deletion for applicable local and enabled cloud data.

@@ -9,7 +9,7 @@ Local checks passed on 28 November 2026 for ESLint, TypeScript, five AI output t
 | R1 Runtime Firebase AI Logic | Kotlin implementation exists. Record debug and signed release runtime evidence. |
 | R2 Android Nano 4 with cloud fallback | Pending offline Nano 4 model name and both inference sources on a compatible physical device. |
 | R3 App Check | Debug and reCAPTCHA Enterprise variant source exists. Prove a clean APK passes production attestation and that a rejected request preserves input. |
-| R4 Additional Firebase products | Auth and Remote Config source exists. Verify Google sign-in, guest isolation, and a Remote Config change on a device. Firestore is disabled. |
+| R4 Additional Firebase products | Auth, Remote Config, and opt-in Firestore sync source plus emulator rules checks (`tests/firestore-rules.mjs`) exist. Verify Google sign-in, guest isolation, a Remote Config change, and live opt-in Firestore sync on a device. |
 | R5 Consistent install and functionality | Pending clean signed install, dark/light readability, TalkBack and 200% scaling, launch and focus profiling, and physical QA. |
 | R6 Working test access | Pending direct signed APK link, file checksum, and logged-out guest test. |
 | R7 Public source and instructions | README and setup docs are drafted. Pending sanitized public repo and clean-clone build. |

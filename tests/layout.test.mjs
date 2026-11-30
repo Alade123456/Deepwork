@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { chunkRows, gridColumns, horizontalMargin, rs, sheetMaxHeight, windowClass } from '../src/layout/metrics.ts';
+import { chunkRows, gridColumns, horizontalMargin, popoverPlacement, rs, sheetMaxHeight, windowClass } from '../src/layout/metrics.ts';
 
 test('classifies Android window widths and recalculates margins after rotation', () => {
   const cases = [
@@ -58,4 +58,28 @@ test('chunks grid items into fixed rows and preserves side-by-side cards on comp
   assert.equal(gridColumns(320, 128 * 1.3, 12, 2), 1);
   assert.equal(gridColumns(372, 128 * 1.3, 12, 2), 2);
   assert.equal(gridColumns(372, 128 * 1.5, 12, 2), 1);
+});
+
+test('places task action pop-out below or above without clipping insets', () => {
+  const below = popoverPlacement({ x: 20, y: 260, width: 372, height: 76 }, 412, 915, 28, 24, 76);
+  assert.equal(below.placement, 'below');
+  assert.equal(below.compact, false);
+  assert.equal(below.cardTop, 260);
+  assert.equal(below.barTop, 346);
+  assert.equal(below.left, 20);
+  assert.equal(below.width, 372);
+
+  const above = popoverPlacement({ x: 20, y: 780, width: 372, height: 76 }, 412, 915, 28, 24, 76);
+  assert.equal(above.placement, 'above');
+  assert.equal(above.compact, false);
+  assert.equal(above.cardTop, 780);
+  assert.equal(above.barTop, 694);
+
+  const narrow = popoverPlacement({ x: 4, y: 32, width: 312, height: 76 }, 320, 568, 24, 16, 76, 16);
+  assert.equal(narrow.left, 16);
+  assert.equal(narrow.width, 288);
+  assert.ok(narrow.cardTop >= 36);
+
+  const shortLandscape = popoverPlacement({ x: 24, y: 120, width: 520, height: 180 }, 568, 320, 0, 24, 120, 20);
+  assert.equal(shortLandscape.compact, true);
 });

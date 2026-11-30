@@ -22,8 +22,8 @@ The design keeps manual steps, AI permission, source labels, and approval visibl
 
 ## Challenges and what’s next
 
-The native layer handles model availability, download status, SDK limits, and malformed responses while keeping the manual workflow available. Calendar publishing and opt-in cloud sync are future features in this release candidate.
+The native layer handles model availability, download status, SDK limits, and malformed responses while keeping the manual workflow available. Opt-in Firestore cloud sync (off by default) is available in Settings; Google Calendar publishing is planned for a future release.
 
 ## Built with and submission-period work
 
-Expo 58, React Native, TypeScript, Kotlin, Firebase AI Logic, Gemini and AICore, Firebase App Check, Authentication, Remote Config, and AsyncStorage. During the 11–30 November 2026 submission window, Deep Work’s Android planner, screens, native hybrid integration, and judge workflow were developed on the Expo starter. The project used the bundled fonts and development and design tools listed in the repository. Confirm the final attribution and describe only the shipped work. [Third-party notices](../THIRD_PARTY_NOTICES.md)
+Expo 58, React Native, TypeScript, Kotlin, Firebase AI Logic, Gemini and AICore, Firebase App Check, Authentication, Cloud Firestore, Remote Config, and AsyncStorage. During the 11–30 November 2026 submission window, Deep Work’s Android planner, screens, native hybrid integration, and judge workflow were developed on the Expo starter. The project used the bundled fonts and development and design tools listed in the repository. Confirm the final attribution and describe only the shipped work. [Third-party notices](../THIRD_PARTY_NOTICES.md)

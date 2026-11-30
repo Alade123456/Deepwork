@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aiErrorMessage, output, sourceLabel } from '../src/lib/ai-output.ts';
+import { aiErrorMessage, diagnosticsErrorCode, output, sourceLabel } from '../src/lib/ai-output.ts';
 
 test('maps only actual Firebase inference sources', () => {
   assert.equal(sourceLabel('ON_DEVICE'), 'On device');
@@ -39,5 +39,9 @@ test('shows safe error messages and suppresses raw SDK details', () => {
   assert.match(aiErrorMessage(new Error('DEVICE_QUOTA')), /limit/);
   assert.match(aiErrorMessage(new Error('TOO_LONG')), /too long/);
   assert.match(aiErrorMessage(new Error('INVALID_RESPONSE')), /couldn’t be used/);
+  assert.match(aiErrorMessage({ code: 'CLOUD_CONFIG' }), /Firebase project/);
+  assert.match(aiErrorMessage({ code: 'AI_TIMEOUT' }), /took too long/);
+  assert.equal(diagnosticsErrorCode({ code: 'CLOUD_QUOTA' }), 'CLOUD_QUOTA');
+  assert.equal(diagnosticsErrorCode({ code: 'constructor' }), 'AI_FAILED');
   assert.doesNotMatch(aiErrorMessage(new Error('raw SDK request text')), /raw SDK/);
 });

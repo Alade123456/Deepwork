@@ -56,6 +56,14 @@ export type BrainReview = {
 
 export type PlanBlock = { taskId: string; startMinute: number; minutes: number };
 export type DayPlan = { date: string; blocks: PlanBlock[]; source?: InferenceSource };
+export type PlanDraftRow = { taskId: string; start: string; duration: string; selected: boolean };
+export type HabitDraftSlot = { habitId: string; startMinute: number; minutes?: number };
+export type PlanDraft = {
+  date: string;
+  rows: PlanDraftRow[];
+  habitSlots?: HabitDraftSlot[];
+  source?: InferenceSource;
+};
 
 export type PreviewState = {
   entered: boolean;
@@ -64,7 +72,7 @@ export type PreviewState = {
   habits: Habit[];
   habitDraft: { name: string; frequency: Habit['frequency']; days: number[] };
   planned: DayPlan | null;
-  planDraft: { date: string; rows: { taskId: string; start: string; duration: string; selected: boolean }[]; source?: InferenceSource } | null;
+  planDraft: PlanDraft | null;
   taskDraft: string;
   reflection: string;
   reflectionDraft: string;

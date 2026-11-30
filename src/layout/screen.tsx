@@ -6,12 +6,13 @@ import { Layout, positiveOr } from './metrics';
 import { ContentColumn } from './primitives';
 import { useChrome } from './window';
 
-export function Screen({ children, footer, tab = false, scroll = true, style, contentStyle }: PropsWithChildren<{
+export function Screen({ children, footer, tab = false, scroll = true, style, contentStyle, footerStyle }: PropsWithChildren<{
   footer?: ReactNode;
   tab?: boolean;
   scroll?: boolean;
   style?: ViewProps['style'];
   contentStyle?: ViewProps['style'];
+  footerStyle?: ViewProps['style'];
 }>) {
   const [viewportHeight, setViewportHeight] = useState<number>();
   const [footerHeight, setFooterHeight] = useState<number>(Layout.fab.minHeight);
@@ -41,9 +42,11 @@ export function Screen({ children, footer, tab = false, scroll = true, style, co
             </ContentColumn>
           </View>
         ) : (
-          <ContentColumn style={[styles.footer, { paddingBottom: chrome.bottom + Layout.gap.standard }]}>
-            {footer}
-          </ContentColumn>
+          <View style={footerStyle}>
+            <ContentColumn style={[styles.footer, { paddingBottom: chrome.bottom + Layout.gap.standard }]}>
+              {footer}
+            </ContentColumn>
+          </View>
         ))}
       </KeyboardAvoidingView>
     </SafeAreaView>

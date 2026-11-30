@@ -84,7 +84,7 @@ Firebase AI Logic client inference is intentional. Do not route every AI request
 AI processing mode, cloud sync, and Calendar access are independent choices. Keep productivity data on-device by default. Google sign-in does not authorize sync or upload of existing local data. Sync is off by default and requires explicit consent.
 
 - Keep guest and account data isolated; never expose one account's cached data to another account.
-- Avoid storing raw brain dumps or coaching drafts in Firestore.
+- Keep cloud sync off by default and show an explicit consent notice disclosing that enabled Firestore sync stores workspace records (including raw notes, drafts, reflections, AI preferences, and active timer state).
 - Do not include personal content in analytics or error logs.
 - AsyncStorage is not encrypted storage. Never use it for credentials, access tokens, or secrets. Use supported authentication SDK persistence and secure platform storage where required.
 - Optional cloud sync must enforce account ownership with user-scoped Firestore rules.

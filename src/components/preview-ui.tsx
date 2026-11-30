@@ -57,11 +57,11 @@ export function Header({ title, trailing, back, close = false }: {
   );
 }
 
-export function Page({ children, footer, tab = false, style, contentStyle }: PropsWithChildren<{
-  footer?: ReactNode; tab?: boolean; style?: StyleProp<ViewStyle>; contentStyle?: StyleProp<ViewStyle>;
+export function Page({ children, footer, tab = false, style, contentStyle, footerStyle }: PropsWithChildren<{
+  footer?: ReactNode; tab?: boolean; style?: StyleProp<ViewStyle>; contentStyle?: StyleProp<ViewStyle>; footerStyle?: StyleProp<ViewStyle>;
 }>) {
   return (
-    <Screen tab={tab} footer={footer} style={[s.page, style]} contentStyle={contentStyle}>
+    <Screen tab={tab} footer={footer} style={[s.page, style]} contentStyle={contentStyle} footerStyle={footerStyle}>
       <StatusBar style="dark" />
       {children}
     </Screen>

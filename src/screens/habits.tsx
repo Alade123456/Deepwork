@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
-import { CloudInputReview } from '@/components/cloud-input-review';
+import { InferenceChooser } from '@/components/inference-chooser';
 import { HabitRow } from '@/components/habit-row';
 import { Enter, useMotionReduced } from '@/components/preview-motion';
 import { Action, C, Copy, Fab, Field, Header, Icon, Notice, Page, Section, SourceChip, Tile, goBack, s } from '@/components/preview-ui';
@@ -29,7 +29,7 @@ export function HabitsScreen() {
   const date = localDate(days[day]);
   const title = day === todayIndex ? 'Today' : days[day].toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' });
   const [reflection, setReflection] = useState<{ insight: string; nextStep: string; source: InferenceSource }>();
-  const { busy, error, run, reviewInput, finishReview } = useAiAction();
+  const { busy, error, run, choosing, finishChoice } = useAiAction();
   const compactWeek = !window.isTiny && window.fontScale < 1.3;
 
   function toggle(habit: Habit) {
@@ -139,7 +139,7 @@ export function HabitsScreen() {
       {!!error && <Notice title={error} danger>
         <Action label="Write a reflection" mode="text" onPress={() => router.push('/reflection')} />
       </Notice>}
-      <CloudInputReview input={reviewInput} onDecide={finishReview} />
+      <InferenceChooser open={choosing} onDecide={finishChoice} />
     </Page>
   );
 }

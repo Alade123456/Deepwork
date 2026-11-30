@@ -2,7 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CloudInputReview } from '@/components/cloud-input-review';
+import { InferenceChooser } from '@/components/inference-chooser';
 import { Enter, Shimmer } from '@/components/preview-motion';
 import { Action, AreaChip, C, Check, Chip, Choice, Copy, Field, Header, Icon, IconButton, Notice, Page, SourceChip, goBack, s } from '@/components/preview-ui';
 import type { Area, BrainReview } from '@/data/deep-work-preview';
@@ -27,7 +27,7 @@ export function BrainDumpScreen() {
   const { isShort } = useWindowClass();
   const { failed, manual } = useLocalSearchParams<{ failed?: string; manual?: string }>();
   const { state, setState, sync } = usePreview();
-  const { busy, error, run, reviewInput, finishReview } = useAiAction();
+  const { busy, error, run, choosing, finishChoice } = useAiAction();
   const { status } = useAiDiagnostics();
   const manualTitle = state.taskDraft;
   const [adding, setAdding] = useState(manual === '1');
@@ -135,7 +135,7 @@ export function BrainDumpScreen() {
               <View style={s.wrap}>
                 <Action mode="text" label="Try again" onPress={() => findTasks()} disabled={busy || !state.notes.trim()} />
                 {status?.status === 'UNAVAILABLE' && status.cloudEnabled && status.online &&
-                  <Action mode="text" label="Review cloud option" onPress={() => findTasks(true)} disabled={busy || !state.notes.trim()} />}
+                  <Action mode="text" label="Try cloud fallback" onPress={() => findTasks(true)} disabled={busy || !state.notes.trim()} />}
                 {status?.downloadStatus === 'DOWNLOADABLE' && status.online &&
                   <Action mode="text" label="Download model" onPress={() => router.push('/ai-diagnostics')} />}
                 <Action mode="text" label="AI diagnostics" onPress={() => router.push('/ai-diagnostics')} />
@@ -145,7 +145,7 @@ export function BrainDumpScreen() {
           ) : (
             <View style={s.row}>
               <Icon name="lock" size={16} color={C.mutedInk} />
-              <Copy kind="caption" color={C.mutedInk} style={s.flex}>{sync.enabled ? 'Cloud sync includes these notes. ' : ''}Hybrid asks you to review these notes before allowing cloud AI processing.</Copy>
+              <Copy kind="caption" color={C.mutedInk} style={s.flex}>{sync.enabled ? 'Cloud sync includes these notes. ' : ''}Hybrid asks permission before sending a request to Google Gemini.</Copy>
             </View>
           )}
           {!error && !busy && <Action label="Add a task manually" mode="text" onPress={() => setAdding(true)} />}
@@ -153,7 +153,7 @@ export function BrainDumpScreen() {
             <Action label="Resume task review" mode="text" onPress={() => router.push('/brain-dump/results')} />}
         </>
       )}
-      <CloudInputReview input={reviewInput} onDecide={finishReview} />
+      <InferenceChooser open={choosing} onDecide={finishChoice} />
     </Page>
   );
 }

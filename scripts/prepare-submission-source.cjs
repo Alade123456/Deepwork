@@ -9,7 +9,7 @@ if (fs.existsSync(destination)) throw new Error('Choose a new destination to avo
 
 const files = [
   '.gitignore', 'AGENTS.md', 'LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md',
-  'app.config.js', 'app.json', 'eslint.config.js', 'google-services.example.json',
+  'app.config.js', 'app.json', 'eslint.config.js', 'firebase.json', 'firestore.rules', 'google-services.example.json',
   'metro.config.js', 'nativewind-env.d.ts', 'package.json', 'package-lock.json',
   'postcss.config.mjs', 'tsconfig.json',
   'scripts/reset-project.js', 'scripts/prepare-submission-source.cjs', 'scripts/build-icons.cjs',

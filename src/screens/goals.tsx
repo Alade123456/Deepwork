@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Enter, useMotionReduced } from '@/components/preview-motion';
-import { CloudInputReview } from '@/components/cloud-input-review';
+import { InferenceChooser } from '@/components/inference-chooser';
 import { Action, Approve, AreaChip, C, Check, Chip, Choice, Copy, Fab, Field, Header, Icon, IconButton, Notice, Page, Section, Sheet, SourceChip, Tile, goBack, s } from '@/components/preview-ui';
 import { SwipeToDeleteCard, TaskUndoBar } from '@/components/swipe-delete-card';
 import { coachQuestions, weekDays, type Area, type Goal, type GoalFields } from '@/data/deep-work-preview';
@@ -103,7 +103,7 @@ export function AddGoalScreen() {
 
 export function GoalCoachScreen() {
   const { state, setState } = usePreview();
-  const { busy, error, run, reviewInput, finishReview } = useAiAction();
+  const { busy, error, run, choosing, finishChoice } = useAiAction();
   const [suggestions, setSuggestions] = useState<{ step: number; answers: string[]; source: InferenceSource }>();
   const step = state.coachStep;
   const setStep = (coachStep: number) => setState((current) => ({ ...current, coachStep }));
@@ -176,7 +176,7 @@ export function GoalCoachScreen() {
         }} />
         {!!error && <Notice title={error} danger><Action label="Write goal manually" mode="text" onPress={manual} /></Notice>}
       </Enter>
-      <CloudInputReview input={reviewInput} onDecide={finishReview} />
+      <InferenceChooser open={choosing} onDecide={finishChoice} />
     </Page>
   );
 }
@@ -421,7 +421,7 @@ export function GoalDetailScreen() {
       <Section title="Next tasks">
         {deleted && <TaskUndoBar title={deleted.task.title} onUndo={undoDelete} onDismiss={dismissUndo} />}
         {tasks.map((task) => (
-          <SwipeToDeleteCard key={task.id} radius={24} label={task.title} onDelete={() => deleteTask(task.id)}>
+          <SwipeToDeleteCard key={task.id} radius={24} label={task.title} task={task} onDelete={() => deleteTask(task.id)}>
             <View style={[s.card, s.row, styles.compactCard]}>
               <Check checked={task.done} label={task.title} sun round onPress={() => setState((current) => ({
                 ...current, tasks: current.tasks.map((item) => item.id === task.id ? { ...item, done: !item.done } : item),

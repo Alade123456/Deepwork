@@ -79,3 +79,40 @@ export function sheetMaxHeight(windowHeight: number, topInset: number, bottomIns
   const chromeCap = height - top - bottom - (reserveAndroidHandle ? 52 : 0);
   return Math.max(0, Math.min(ratioCap, chromeCap));
 }
+
+export type PopoverAnchor = { x: number; y: number; width: number; height: number };
+
+export function popoverPlacement(
+  anchor: PopoverAnchor,
+  windowWidth: number,
+  windowHeight: number,
+  topInset: number,
+  bottomInset: number,
+  barHeight: number,
+  margin = 20,
+  gap = 10,
+) {
+  const safeTop = Math.max(0, Number.isFinite(topInset) ? topInset : 0) + 12;
+  const safeBottom = Math.max(safeTop + 80, windowHeight - Math.max(0, Number.isFinite(bottomInset) ? bottomInset : 0) - 12);
+  const safeMargin = Math.max(12, Math.min(margin, windowWidth * 0.05));
+  const maxWidth = Math.max(200, windowWidth - safeMargin * 2);
+  const width = Math.min(Layout.sheetMaxWidth, anchor.width > 0 ? Math.min(anchor.width, maxWidth) : maxWidth);
+  const centeredX = anchor.width > 0 ? anchor.x + (anchor.width - width) / 2 : (windowWidth - width) / 2;
+  const left = Math.max(safeMargin, Math.min(centeredX, windowWidth - safeMargin - width));
+
+  const compact = anchor.height + gap + barHeight > safeBottom - safeTop;
+  const fitsBelow = anchor.y + anchor.height + gap + barHeight <= safeBottom;
+  const placement = fitsBelow ? 'below' : 'above';
+  const maxCardTop = fitsBelow
+    ? safeBottom - anchor.height - gap - barHeight
+    : safeBottom - anchor.height;
+  const minCardTop = fitsBelow ? safeTop : safeTop + barHeight + gap;
+  const cardTop = compact
+    ? safeTop
+    : Math.max(minCardTop, Math.min(anchor.y, maxCardTop));
+  const barTop = fitsBelow
+    ? cardTop + anchor.height + gap
+    : Math.max(safeTop, cardTop - gap - barHeight);
+
+  return { placement, compact, left, width, cardTop, barTop, safeTop, safeBottom } as const;
+}

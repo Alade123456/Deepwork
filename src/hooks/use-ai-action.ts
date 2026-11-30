@@ -3,30 +3,30 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { aiErrorMessage } from '@/lib/ai-output';
-import { useAiRequestScope, type CloudReviewDecision, type ReviewCloudInput } from '@/lib/ai-service';
+import { useAiRequestScope, type ChooseInference, type InferenceDecision } from '@/lib/ai-service';
 
 export function useAiAction() {
   const active = useRef(false);
   const pending = useRef(false);
-  const reviewResolver = useRef<((decision: CloudReviewDecision) => void) | null>(null);
+  const choiceResolver = useRef<((decision: InferenceDecision) => void) | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [reviewInput, setReviewInput] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const scope = useAiRequestScope();
 
-  const finishReview = useCallback((decision: CloudReviewDecision) => {
-    const resolve = reviewResolver.current;
+  const finishChoice = useCallback((decision: InferenceDecision) => {
+    const resolve = choiceResolver.current;
     if (!resolve) return;
-    reviewResolver.current = null;
-    setReviewInput(null);
+    choiceResolver.current = null;
+    setChoosing(false);
     resolve(active.current && AppState.currentState === 'active' ? decision : 'cancel');
   }, []);
 
-  const reviewCloudInput = useCallback<ReviewCloudInput>((input) => {
+  const chooseInference = useCallback<ChooseInference>(() => {
     if (!active.current || AppState.currentState !== 'active') return Promise.resolve('cancel');
     return new Promise((resolve) => {
-      reviewResolver.current = resolve;
-      setReviewInput(input);
+      choiceResolver.current = resolve;
+      setChoosing(true);
     });
   }, []);
 
@@ -34,28 +34,28 @@ export function useAiAction() {
     active.current = true;
     return () => {
       active.current = false;
-      finishReview('cancel');
+      finishChoice('cancel');
     };
-  }, [finishReview]));
+  }, [finishChoice]));
 
   useEffect(() => {
-    finishReview('cancel');
-  }, [finishReview, scope]);
+    finishChoice('cancel');
+  }, [finishChoice, scope]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (status) => {
-      if (status !== 'active') finishReview('cancel');
+      if (status !== 'active') finishChoice('cancel');
     });
     return () => subscription.remove();
-  }, [finishReview]);
+  }, [finishChoice]);
 
-  const run = useCallback(async <T,>(request: (review: ReviewCloudInput) => Promise<T | undefined>, onSuccess: (result: T) => void) => {
+  const run = useCallback(async <T,>(request: (choose: ChooseInference) => Promise<T | undefined>, onSuccess: (result: T) => void) => {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setError('');
     try {
-      const result = await request(reviewCloudInput);
+      const result = await request(chooseInference);
       if (result !== undefined && active.current && AppState.currentState === 'active') onSuccess(result);
     } catch (failure) {
       if (active.current) setError(aiErrorMessage(failure));
@@ -63,7 +63,7 @@ export function useAiAction() {
       pending.current = false;
       setBusy(false);
     }
-  }, [reviewCloudInput]);
+  }, [chooseInference]);
 
-  return { busy, error, run, reviewInput, finishReview };
+  return { busy: busy && !choosing, error, run, choosing, finishChoice };
 }

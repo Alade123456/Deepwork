@@ -378,3 +378,39 @@ false for 'create' @ L17, evaluation error at L18:24 for 'update' @ L18, false f
 [info] i  hub: Stopping emulator hub {"metadata":{"emulator":{"name":"hub"},"message":"Stopping emulator hub"}}
 [info] i  logging: Stopping Logging Emulator {"metadata":{"emulator":{"name":"logging"},"message":"Stopping Logging Emulator"}}
 [debug] [2026-11-29T19:39:55.740Z] Could not find VSCode notification endpoint: TypeError: fetch failed. If you are not running the Firebase SQL Connect VSCode extension, this is expected and not an issue.
+[debug] [2026-11-30T15:37:45.812Z] ----------------------------------------------------------------------
+[debug] [2026-11-30T15:37:45.822Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\firebase.js login
+[debug] [2026-11-30T15:37:45.825Z] CLI Version:   15.37.0
+[debug] [2026-11-30T15:37:45.826Z] Platform:      win32
+[debug] [2026-11-30T15:37:45.826Z] Node Version:  v26.13.1
+[debug] [2026-11-30T15:37:45.829Z] Detected Agent: codex_cli
+[debug] [2026-11-30T15:37:45.830Z] Time:          Mon Nov 30 2026 16:37:45 GMT+0100 (West Africa Time)
+[debug] [2026-11-30T15:37:45.831Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-30T15:37:45.861Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[debug] [2026-11-30T15:37:46.253Z] >>> [apiv2][query] POST https://auth.firebase.tools/attest [none]
+[debug] [2026-11-30T15:37:46.254Z] >>> [apiv2][body] POST https://auth.firebase.tools/attest {"session_id":"190e186f-2124-4170-a068-029d1f077ccc"}
+[debug] [2026-11-30T15:37:46.337Z] *** [apiv2] error from fetch(https://auth.firebase.tools/attest, {"headers":{},"method":"POST","body":"{\"session_id\":\"190e186f-2124-4170-a068-029d1f077ccc\"}"}): Error: getaddrinfo EAI_AGAIN auth.firebase.tools
+[error] 
+[error] Error: Failed to start login: Failed to make request to https://auth.firebase.tools/attest
+[debug] [2026-11-30T16:01:23.992Z] ----------------------------------------------------------------------
+[debug] [2026-11-30T16:01:23.995Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\firebase.js remoteconfig:get --project deep-work-aladevisuals --non-interactive --json
+[debug] [2026-11-30T16:01:23.995Z] CLI Version:   15.37.0
+[debug] [2026-11-30T16:01:23.995Z] Platform:      win32
+[debug] [2026-11-30T16:01:23.995Z] Node Version:  v26.13.1
+[debug] [2026-11-30T16:01:23.995Z] Detected Agent: codex_cli
+[debug] [2026-11-30T16:01:23.995Z] Time:          Mon Nov 30 2026 17:01:23 GMT+0100 (West Africa Time)
+[debug] [2026-11-30T16:01:23.996Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-30T16:01:24.235Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-30T16:01:24.440Z] Error: Could not load the default credentials. Browse to https://cloud.google.com/docs/authentication/getting-started for more information.
+    at GoogleAuth.getApplicationDefaultAsync (C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\google-auth-library\build\src\auth\googleauth.js:287:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async GoogleAuth._GoogleAuth_determineClient (C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\google-auth-library\build\src\auth\googleauth.js:834:32)
+    at async GoogleAuth.getClient (C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\google-auth-library\build\src\auth\googleauth.js:698:20)
+    at async GoogleAuth.getAccessToken (C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\google-auth-library\build\src\auth\googleauth.js:722:24)
+    at async autoAuth (C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\requireAuth.js:38:19)
+    at async Object.requireAuth [as fn] (C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\requireAuth.js:100:20)
+    at async C:\Users\ALADE VISUALS\Deepwork app\Deepwork\node_modules\.cache\deepwork-firebase\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\command.js:284:17
+[error] 
+[error] Error: Failed to authenticate, have you run firebase login?

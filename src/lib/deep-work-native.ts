@@ -4,7 +4,7 @@ export type InferenceSource = 'ON_DEVICE' | 'IN_CLOUD';
 export type InferencePath = 'HYBRID' | 'DEVICE' | 'CLOUD';
 export type AiMode = 'hybrid' | 'device';
 export type AiTask = 'coachSuggestions' | 'buildGoal' | 'findTasks' | 'planDay' | 'reflectHabits';
-export type ModelState = 'UNAVAILABLE' | 'DOWNLOADABLE' | 'DOWNLOADING' | 'AVAILABLE';
+export type ModelState = 'UNKNOWN' | 'UNAVAILABLE' | 'DOWNLOADABLE' | 'DOWNLOADING' | 'AVAILABLE';
 export type Account = { uid: string; displayName: string | null };
 
 export type AiStatus = {
